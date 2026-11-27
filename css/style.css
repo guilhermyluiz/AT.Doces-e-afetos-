@@ -1614,48 +1614,33 @@ footer .copyright {
 
 
 
+/* =========================================
+   AJUSTES PARA PRODUTOS DO SUPABASE
+========================================= */
 
-/* =================================
-   STATUS DO CARDÁPIO (carregando / erro)
-================================= */
-.produtos-status {
-   grid-column: 1 / -1;
-   text-align: center;
-   padding: 40px 20px;
-   color: #8a6a5c;
-   font-size: 1rem;
+.produto-card[hidden],
+.btn-ver-mais[hidden] {
+    display: none !important;
 }
 
-
-
-/* IMAGEM ALTERNATIVA QUANDO O PRODUTO NÃO POSSUI FOTO */
-
-.produto-imagem-vazia {
+.mensagem-carregamento,
+.mensagem-erro {
+    grid-column: 1 / -1;
     width: 100%;
-    height: 245px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #F1E1CF;
-    font-size: 55px;
+    padding: 30px 15px;
+    text-align: center;
+    color: var(--marrom);
+    font-size: 14px;
+    line-height: 1.8;
 }
 
-@media (max-width: 600px) {
-    .produto-imagem-vazia {
-        height: 145px;
-        font-size: 40px;
-    }
+.mensagem-erro {
+    color: #9B3028;
 }
 
-@media (max-width: 380px) {
-    .produto-imagem-vazia {
-        height: 125px;
-    }
-}
-
-/* BOTÃO DURANTE O ENVIO */
-
+.produto-info button:disabled,
 .btn-finalizar:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
