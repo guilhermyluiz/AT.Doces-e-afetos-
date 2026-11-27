@@ -1,508 +1,401 @@
 
+/* =========================================
+   AT DOCES E AFETO
+   PAINEL ADMINISTRATIVO
+   Login, produtos, imagens e pedidos
+========================================= */
+
 const client = window.supabaseClient;
 
 const loginView = document.getElementById("loginView");
 const dashboardView = document.getElementById("dashboardView");
 
+const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 const formMessage = document.getElementById("formMessage");
 
-const loginForm = document.getElementById("loginForm");
-const productForm = document.getElementById("productForm");
-const productList = document.getElementById("adminProductsList");
+const produtoForm = document.getElementById("produtoForm");
 
 let produtosAdmin = [];
-let salvando = false;
+let imagemAtual = null;
 
-function msg(el, texto = "", tipo = "") {
-    if (!el) return;
+/* =========================================
+   MENSAGENS
+========================================= */
 
-    el.textContent = texto;
-    el.className = "message" + (tipo ? " " + tipo : "");
+function mensagem(elemento, texto, erro = false) {
+    if (!elemento) return;
+
+    elemento.textContent = texto;
+    elemento.style.color = erro ? "#A33B30" : "#497A43";
 }
 
-function esc(valor) {
-    return String(valor ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    }[c]));
-}
-
-function money(valor) {
-    if (valor === null || valor === undefined || valor === "") {
-        return "Consulte o preço";
-    }
-
-    return Number(valor).toLocaleString("pt-BR", {
+function moeda(valor) {
+    return Number(valor || 0).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
     });
 }
 
-function precoTexto(p) {
-    if (p.price === null || p.price === undefined) {
-        return "Consulte o preço";
+/* =========================================
+   VERIFICAR CONEXÃO
+========================================= */
+
+if (!client) {
+    mensagem(
+        loginMessage,
+        "Erro de conexão. Confira o arquivo supabase-config.js.",
+        true
+    );
+} else {
+
+/* =========================================
+   VERIFICAR ADMINISTRADOR
+========================================= */
+
+async function verificarAdministrador(usuario) {
+    if (!usuario) {
+        mostrarLogin();
+        return;
     }
 
-    return (p.price_from ? "A partir de " : "") +
-        money(p.price) +
-        (p.price_unit ? " " + p.price_unit : "");
+    const permissao = usuario.app_metadata?.role;
+
+    if (permissao !== "admin") {
+        await client.auth.signOut();
+
+        mostrarLogin();
+
+        mensagem(
+            loginMessage,
+            "Sua conta não possui permissão de administrador.",
+            true
+        );
+
+        return;
+    }
+
+    await mostrarPainel();
 }
+
+/* =========================================
+   MOSTRAR TELAS
+========================================= */
 
 function mostrarLogin() {
     loginView.hidden = false;
     dashboardView.hidden = true;
 }
 
-function mostrarPainel() {
+async function mostrarPainel() {
     loginView.hidden = true;
     dashboardView.hidden = false;
+
+    await carregarProdutosAdmin();
+    await carregarPedidos();
 }
 
-// =====================================
-// VERIFICAR ACESSO DO ADMINISTRADOR
-// =====================================
+/* =========================================
+   LOGIN
+========================================= */
 
-async function verificarAcesso() {
-    if (!client) {
-        mostrarLogin();
+loginForm.addEventListener("submit", async function(evento) {
+    evento.preventDefault();
 
-        msg(
+    const email = document.getElementById("emailLogin").value.trim();
+    const senha = document.getElementById("senhaLogin").value;
+
+    const botao = document.getElementById("botaoLogin");
+
+    botao.disabled = true;
+    botao.textContent = "Entrando...";
+
+    mensagem(loginMessage, "Verificando acesso...");
+
+    try {
+        const { data, error } = await client.auth.signInWithPassword({
+            email: email,
+            password: senha
+        });
+
+        if (error) throw error;
+
+        await verificarAdministrador(data.user);
+
+    } catch (error) {
+        console.error("Erro no login:", error);
+
+        mensagem(
             loginMessage,
-            "Supabase não conectado. Confira o arquivo supabase-config.js.",
-            "error"
+            error.message || "Não foi possível realizar o login.",
+            true
         );
 
-        return;
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Entrar";
     }
+});
+
+/* =========================================
+   VERIFICAR SESSÃO AO ABRIR
+========================================= */
+
+async function iniciarPainel() {
+    mostrarLogin();
 
     try {
         const { data, error } = await client.auth.getSession();
 
         if (error) throw error;
 
-        if (!data.session) {
-            mostrarLogin();
-            return;
+        if (data.session) {
+            await verificarAdministrador(data.session.user);
         }
-
-        const { data: userData, error: userError } =
-            await client.auth.getUser();
-
-        if (userError) throw userError;
-
-        const user = userData.user;
-
-        if (user?.app_metadata?.role !== "admin") {
-            await client.auth.signOut();
-
-            mostrarLogin();
-
-            msg(
-                loginMessage,
-                "Seu usuário não possui permissão de administrador.",
-                "error"
-            );
-
-            return;
-        }
-
-        mostrarPainel();
-        await carregarLista();
 
     } catch (error) {
-        console.error("Erro ao verificar acesso:", error);
+        console.error(error);
 
-        mostrarLogin();
-
-        msg(
+        mensagem(
             loginMessage,
-            "Não foi possível verificar seu acesso. Tente novamente.",
-            "error"
+            "Erro ao verificar sessão: " + error.message,
+            true
         );
     }
 }
 
-// =====================================
-// LOGIN
-// =====================================
+/* =========================================
+   SAIR
+========================================= */
 
-loginForm.addEventListener("submit", async e => {
-    e.preventDefault();
+document.getElementById("botaoSair").addEventListener("click", async function() {
+    const { error } = await client.auth.signOut();
 
-    if (!client) {
-        msg(loginMessage, "Supabase não está conectado.", "error");
+    if (error) {
+        mensagem(formMessage, error.message, true);
         return;
     }
 
-    const botao = loginForm.querySelector('[type="submit"]');
+    mostrarLogin();
+    loginForm.reset();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    botao.disabled = true;
-    msg(loginMessage, "Verificando acesso...");
-
-    try {
-        const { error } = await client.auth.signInWithPassword({
-            email,
-            password
-        });
-
-        if (error) throw error;
-
-        await verificarAcesso();
-
-    } catch (error) {
-        console.error("Erro no login:", error);
-
-        msg(
-            loginMessage,
-            "Não foi possível entrar. Confira seu e-mail e sua senha.",
-            "error"
-        );
-
-    } finally {
-        botao.disabled = false;
-    }
+    mensagem(loginMessage, "Você saiu do painel.");
 });
 
-// =====================================
-// SAIR
-// =====================================
+/* =========================================
+   CARREGAR PRODUTOS
+========================================= */
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-    try {
-        const { error } = await client.auth.signOut();
+async function carregarProdutosAdmin() {
+    const lista = document.getElementById("listaAdminProdutos");
 
-        if (error) throw error;
-
-        mostrarLogin();
-        loginForm.reset();
-
-        msg(loginMessage, "Você saiu do painel.", "success");
-
-    } catch (error) {
-        alert("Erro ao sair: " + error.message);
-    }
-});
-
-// =====================================
-// LIMPAR FORMULÁRIO
-// =====================================
-
-function limpar() {
-    productForm.reset();
-
-    document.getElementById("productId").value = "";
-    document.getElementById("productActive").checked = true;
-    document.getElementById("productPriceFrom").checked = false;
-
-    document.getElementById("formTitle").textContent =
-        "Adicionar produto";
-
-    document.getElementById("cancelEditBtn").hidden = true;
-
-    msg(formMessage, "");
-}
-
-document.getElementById("cancelEditBtn")
-    .addEventListener("click", limpar);
-
-// =====================================
-// CARREGAR PRODUTOS
-// =====================================
-
-async function carregarLista() {
-    productList.innerHTML = "<p>Carregando produtos...</p>";
+    lista.textContent = "Carregando produtos...";
 
     try {
         const { data, error } = await client
             .from("produtos")
             .select("*")
-            .order("sort_order", { ascending: true })
-            .order("created_at", { ascending: true });
+            .order("sort_order", { ascending: true });
 
         if (error) throw error;
 
         produtosAdmin = data || [];
 
-        document.getElementById("productCount").textContent =
-            `${produtosAdmin.length} produto(s)`;
-
-        if (!produtosAdmin.length) {
-            productList.innerHTML =
-                "<p>Nenhum produto cadastrado.</p>";
-            return;
-        }
-
-        productList.innerHTML = produtosAdmin.map(p => `
-            <article class="admin-product">
-
-                <img
-                    src="${esc(p.image_url || "")}"
-                    alt="${esc(p.name)}"
-                    loading="lazy"
-                    onerror="this.style.display='none'"
-                >
-
-                <div>
-                    <h3>${esc(p.name)}</h3>
-
-                    <p>${esc(p.description || "")}</p>
-
-                    <p class="price">
-                        ${esc(precoTexto(p))}
-                    </p>
-
-                    ${p.active
-                        ? '<span class="status-visible">Visível na loja</span>'
-                        : '<span class="status-hidden">Oculto na loja</span>'
-                    }
-                </div>
-
-                <div class="product-actions">
-                    <button
-                        class="small-btn"
-                        type="button"
-                        data-edit="${esc(p.id)}"
-                    >
-                        Editar
-                    </button>
-
-                    <button
-                        class="small-btn delete"
-                        type="button"
-                        data-delete="${esc(p.id)}"
-                    >
-                        Excluir
-                    </button>
-                </div>
-
-            </article>
-        `).join("");
-
-        productList.querySelectorAll("[data-edit]").forEach(botao => {
-            botao.addEventListener("click", () => {
-                editar(botao.dataset.edit);
-            });
-        });
-
-        productList.querySelectorAll("[data-delete]").forEach(botao => {
-            botao.addEventListener("click", () => {
-                excluir(botao.dataset.delete);
-            });
-        });
+        renderizarProdutosAdmin();
 
     } catch (error) {
-        console.error("Erro ao carregar produtos:", error);
+        console.error(error);
 
-        productList.innerHTML = `
-            <p>Não foi possível carregar os produtos.</p>
-            <button class="secondary-btn" id="retryProducts" type="button">
-                Tentar novamente
-            </button>
-        `;
-
-        document.getElementById("retryProducts")
-            .addEventListener("click", carregarLista);
+        lista.textContent =
+            "Erro ao carregar produtos: " + error.message;
     }
 }
 
-// =====================================
-// EDITAR PRODUTO
-// =====================================
+/* =========================================
+   RENDERIZAR PRODUTOS
+========================================= */
 
-function editar(id) {
-    const p = produtosAdmin.find(x => String(x.id) === String(id));
+function renderizarProdutosAdmin() {
+    const lista = document.getElementById("listaAdminProdutos");
 
-    if (!p) return;
+    lista.innerHTML = "";
 
-    document.getElementById("productId").value = p.id;
-    document.getElementById("productName").value = p.name || "";
+    if (!produtosAdmin.length) {
+        lista.textContent = "Nenhum produto cadastrado.";
+        return;
+    }
 
-    document.getElementById("productDescription").value =
-        p.description || "";
+    produtosAdmin.forEach(produto => {
+        const card = document.createElement("article");
+        card.className = "admin-produto";
 
-    document.getElementById("productPrice").value =
-        p.price ?? "";
+        if (produto.image_url) {
+            const imagem = document.createElement("img");
 
-    document.getElementById("productPriceUnit").value =
-        p.price_unit || "";
+            imagem.src = produto.image_url;
+            imagem.alt = produto.name || "Produto";
 
-    document.getElementById("productFlavors").value =
-        Array.isArray(p.flavors) ? p.flavors.join(", ") : "";
+            card.appendChild(imagem);
+        }
 
-    document.getElementById("productImageUrl").value =
-        p.image_url || "";
+        const info = document.createElement("div");
+        info.className = "admin-produto-info";
 
-    document.getElementById("productImage").value = "";
+        const nome = document.createElement("strong");
+        nome.textContent = produto.name || "";
 
-    document.getElementById("productPriceFrom").checked =
-        !!p.price_from;
+        const preco = document.createElement("span");
 
-    document.getElementById("productActive").checked =
-        !!p.active;
+        preco.textContent = produto.price === null
+            ? "Preço sob consulta"
+            : moeda(produto.price);
 
-    document.getElementById("formTitle").textContent =
-        "Editar produto";
+        const status = document.createElement("span");
 
-    document.getElementById("cancelEditBtn").hidden = false;
+        status.textContent = produto.active
+            ? "Disponível"
+            : "Indisponível";
 
-    msg(formMessage, "Editando: " + p.name);
+        info.append(nome, preco, status);
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+        const acoes = document.createElement("div");
+        acoes.className = "admin-produto-acoes";
+
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => editarProduto(produto.id));
+
+        const ativar = document.createElement("button");
+        ativar.type = "button";
+
+        ativar.textContent = produto.active
+            ? "Desativar"
+            : "Ativar";
+
+        ativar.addEventListener("click", () => alterarDisponibilidade(produto));
+
+        const excluir = document.createElement("button");
+        excluir.type = "button";
+        excluir.textContent = "Excluir";
+        excluir.addEventListener("click", () => excluirProduto(produto));
+
+        acoes.append(editar, ativar, excluir);
+
+        card.append(info, acoes);
+
+        lista.appendChild(card);
     });
 }
 
-// =====================================
-// ENVIAR IMAGEM PARA O SUPABASE
-// =====================================
+/* =========================================
+   SALVAR PRODUTO
+========================================= */
 
-async function upload(file) {
-    if (!file) return null;
+produtoForm.addEventListener("submit", async function(evento) {
+    evento.preventDefault();
 
-    const tiposPermitidos = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    if (!tiposPermitidos.includes(file.type)) {
-        throw new Error("Use uma imagem JPG, PNG ou WebP.");
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-        throw new Error("A imagem deve ter no máximo 5 MB.");
-    }
-
-    const extensoes = {
-        "image/jpeg": "jpg",
-        "image/png": "png",
-        "image/webp": "webp"
-    };
-
-    const nomeArquivo =
-        `${crypto.randomUUID()}.${extensoes[file.type]}`;
-
-    const { error } = await client.storage
-        .from("produtos")
-        .upload(nomeArquivo, file, {
-            contentType: file.type,
-            upsert: false
-        });
-
-    if (error) throw error;
-
-    const { data } = client.storage
-        .from("produtos")
-        .getPublicUrl(nomeArquivo);
-
-    if (!data?.publicUrl) {
-        throw new Error("Não foi possível obter o endereço da imagem.");
-    }
-
-    return data.publicUrl;
-}
-
-// =====================================
-// CADASTRAR E ATUALIZAR PRODUTOS
-// =====================================
-
-productForm.addEventListener("submit", async e => {
-    e.preventDefault();
-
-    if (salvando) return;
-
-    salvando = true;
-
-    const botao = productForm.querySelector('[type="submit"]');
+    const botao = document.getElementById("botaoSalvar");
 
     botao.disabled = true;
     botao.textContent = "Salvando...";
 
-    msg(formMessage, "Salvando produto...");
-
     try {
-        const id = document.getElementById("productId").value;
+        const id = document.getElementById("produtoId").value;
 
-        const nome = document.getElementById("productName")
-            .value.trim();
+        const nome = document.getElementById("nomeProduto").value.trim();
+
+        const descricao = document.getElementById("descricaoProduto").value.trim();
+
+        const precoTexto = document.getElementById("precoProduto").value;
+
+        const preco = precoTexto === ""
+            ? null
+            : Number(precoTexto);
+
+        const unidade = document.getElementById("unidadeProduto").value.trim();
+
+        const ordem = Number(
+            document.getElementById("ordemProduto").value || 1000
+        );
+
+        const sabores = document.getElementById("saboresProduto")
+            .value
+            .split("\n")
+            .map(sabor => sabor.trim())
+            .filter(Boolean);
+
+        const ativo = document.getElementById("produtoAtivo").checked;
+
+        const precoApartir = document.getElementById("precoApartir").checked;
+
+        const arquivo = document.getElementById("imagemProduto").files[0];
 
         if (!nome) {
             throw new Error("Informe o nome do produto.");
         }
 
-        const rawPrice = document.getElementById("productPrice").value;
-
-        const price = rawPrice === "" ? null : Number(rawPrice);
-
-        if (price !== null && (!Number.isFinite(price) || price < 0)) {
+        if (preco !== null && (!Number.isFinite(preco) || preco < 0)) {
             throw new Error("Informe um preço válido.");
         }
 
-        const file = document.getElementById("productImage")
-            .files[0];
+        let imagem = imagemAtual;
 
-        let image = document.getElementById("productImageUrl")
-            .value.trim();
+        /* UPLOAD DA IMAGEM */
 
-        if (image) {
-            let url;
-
-            try {
-                url = new URL(image);
-            } catch {
-                throw new Error("O link da imagem é inválido.");
+        if (arquivo) {
+            if (arquivo.size > 5 * 1024 * 1024) {
+                throw new Error("A imagem deve ter no máximo 5 MB.");
             }
 
-            if (!["http:", "https:"].includes(url.protocol)) {
-                throw new Error("O link da imagem precisa começar com http ou https.");
+            const tiposPermitidos = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!tiposPermitidos.includes(arquivo.type)) {
+                throw new Error("Use JPG, PNG ou WEBP.");
             }
+
+            const extensao = arquivo.type === "image/jpeg"
+                ? "jpg"
+                : arquivo.type.split("/")[1];
+
+            const nomeArquivo =
+                `${crypto.randomUUID()}.${extensao}`;
+
+            const { error: uploadError } = await client.storage
+                .from("produtos")
+                .upload(nomeArquivo, arquivo, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: arquivo.type
+                });
+
+            if (uploadError) throw uploadError;
+
+            const { data: urlData } = client.storage
+                .from("produtos")
+                .getPublicUrl(nomeArquivo);
+
+            imagem = urlData.publicUrl;
         }
 
-        if (file) {
-            image = await upload(file);
-        }
-
-        if (!image && id) {
-            image = produtosAdmin.find(
-                p => String(p.id) === String(id)
-            )?.image_url || "";
-        }
-
-        if (!image) {
-            throw new Error("Selecione uma foto ou informe o link da imagem.");
+        if (!imagem) {
+            throw new Error("Selecione uma foto para o produto.");
         }
 
         const dados = {
             name: nome,
-
-            description: document.getElementById("productDescription")
-                .value.trim(),
-
-            price,
-
-            price_unit: document.getElementById("productPriceUnit")
-                .value.trim(),
-
-            price_from: document.getElementById("productPriceFrom")
-                .checked,
-
-            flavors: document.getElementById("productFlavors")
-                .value.split(",")
-                .map(sabor => sabor.trim())
-                .filter(Boolean),
-
-            image_url: image,
-
-            active: document.getElementById("productActive")
-                .checked
+            description: descricao,
+            price: preco,
+            price_unit: unidade,
+            price_from: precoApartir,
+            flavors: sabores,
+            image_url: imagem,
+            active: ativo,
+            sort_order: Number.isInteger(ordem) ? ordem : 1000
         };
 
         let resultado;
@@ -520,76 +413,313 @@ productForm.addEventListener("submit", async e => {
 
         if (resultado.error) throw resultado.error;
 
-        limpar();
+        mensagem(formMessage, "Produto salvo com sucesso!");
 
-        msg(
-            formMessage,
-            id
-                ? "Produto atualizado com sucesso!"
-                : "Produto cadastrado com sucesso!",
-            "success"
-        );
+        limparFormulario();
 
-        await carregarLista();
+        await carregarProdutosAdmin();
 
     } catch (error) {
-        console.error("Erro ao salvar produto:", error);
+        console.error(error);
 
-        msg(
+        mensagem(
             formMessage,
-            error.message || "Não foi possível salvar o produto.",
-            "error"
+            error.message || "Erro ao salvar produto.",
+            true
         );
 
     } finally {
-        salvando = false;
         botao.disabled = false;
         botao.textContent = "Salvar produto";
     }
 });
 
-// =====================================
-// EXCLUIR PRODUTO
-// =====================================
+/* =========================================
+   EDITAR PRODUTO
+========================================= */
 
-async function excluir(id) {
-    const p = produtosAdmin.find(x => String(x.id) === String(id));
+function editarProduto(id) {
+    const produto = produtosAdmin.find(item => item.id === id);
 
-    if (!p) return;
+    if (!produto) return;
 
+    document.getElementById("produtoId").value = produto.id;
+    document.getElementById("nomeProduto").value = produto.name || "";
+    document.getElementById("descricaoProduto").value = produto.description || "";
+    document.getElementById("precoProduto").value = produto.price ?? "";
+    document.getElementById("unidadeProduto").value = produto.price_unit || "";
+    document.getElementById("ordemProduto").value = produto.sort_order ?? 1000;
+
+    document.getElementById("precoApartir").checked = !!produto.price_from;
+    document.getElementById("produtoAtivo").checked = !!produto.active;
+
+    document.getElementById("saboresProduto").value =
+        (produto.flavors || []).join("\n");
+
+    document.getElementById("imagemProduto").value = "";
+
+    imagemAtual = produto.image_url || null;
+
+    const preview = document.getElementById("previewImagem");
+
+    if (imagemAtual) {
+        preview.src = imagemAtual;
+        preview.hidden = false;
+    } else {
+        preview.hidden = true;
+    }
+
+    document.getElementById("tituloFormulario").textContent =
+        "Editar produto";
+
+    document.getElementById("botaoSalvar").textContent =
+        "Salvar alterações";
+
+    document.getElementById("botaoCancelar").hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+/* =========================================
+   LIMPAR FORMULÁRIO
+========================================= */
+
+function limparFormulario() {
+    produtoForm.reset();
+
+    document.getElementById("produtoId").value = "";
+
+    document.getElementById("tituloFormulario").textContent =
+        "Cadastrar produto";
+
+    document.getElementById("botaoSalvar").textContent =
+        "Salvar produto";
+
+    document.getElementById("botaoCancelar").hidden = true;
+
+    const preview = document.getElementById("previewImagem");
+
+    preview.src = "";
+    preview.hidden = true;
+
+    imagemAtual = null;
+}
+
+document.getElementById("botaoCancelar").addEventListener(
+    "click",
+    limparFormulario
+);
+
+/* =========================================
+   PRÉVIA DA IMAGEM
+========================================= */
+
+document.getElementById("imagemProduto").addEventListener("change", function() {
+    const arquivo = this.files[0];
+
+    const preview = document.getElementById("previewImagem");
+
+    if (!arquivo) return;
+
+    if (arquivo.size > 5 * 1024 * 1024) {
+        mensagem(formMessage, "A imagem deve ter no máximo 5 MB.", true);
+
+        this.value = "";
+        preview.hidden = true;
+
+        return;
+    }
+
+    preview.src = URL.createObjectURL(arquivo);
+    preview.hidden = false;
+});
+
+/* =========================================
+   ATIVAR / DESATIVAR PRODUTO
+========================================= */
+
+async function alterarDisponibilidade(produto) {
+    const { error } = await client
+        .from("produtos")
+        .update({
+            active: !produto.active
+        })
+        .eq("id", produto.id);
+
+    if (error) {
+        mensagem(formMessage, error.message, true);
+        return;
+    }
+
+    await carregarProdutosAdmin();
+}
+
+/* =========================================
+   EXCLUIR PRODUTO
+========================================= */
+
+async function excluirProduto(produto) {
     const confirmar = confirm(
-        `Deseja realmente excluir "${p.name}"?`
+        `Deseja realmente excluir "${produto.name}"?`
     );
 
     if (!confirmar) return;
 
+    const { error } = await client
+        .from("produtos")
+        .delete()
+        .eq("id", produto.id);
+
+    if (error) {
+        mensagem(formMessage, error.message, true);
+        return;
+    }
+
+    mensagem(formMessage, "Produto excluído com sucesso!");
+
+    await carregarProdutosAdmin();
+}
+
+/* =========================================
+   CARREGAR PEDIDOS
+========================================= */
+
+async function carregarPedidos() {
+    const lista = document.getElementById("listaPedidos");
+
+    lista.textContent = "Carregando pedidos...";
+
     try {
-        const { error } = await client
-            .from("produtos")
-            .delete()
-            .eq("id", id);
+        const { data, error } = await client
+            .from("pedidos")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(50);
 
         if (error) throw error;
 
-        await carregarLista();
+        lista.innerHTML = "";
 
-        msg(
-            formMessage,
-            "Produto excluído com sucesso!",
-            "success"
-        );
+        if (!data || data.length === 0) {
+            lista.textContent = "Nenhum pedido recebido ainda.";
+            return;
+        }
+
+        data.forEach(pedido => {
+            const card = document.createElement("article");
+            card.className = "admin-pedido";
+
+            const titulo = document.createElement("strong");
+
+            titulo.textContent =
+                pedido.customer_name || "Cliente não informado";
+
+            const dataPedido = pedido.created_at
+                ? new Date(pedido.created_at).toLocaleString("pt-BR")
+                : "";
+
+            const informacoes = document.createElement("p");
+
+            informacoes.textContent =
+                `Data: ${dataPedido} | Pagamento: ${pedido.payment_method || "Não informado"} | Total: ${moeda(pedido.total)}`;
+
+            let itensPedido = pedido.items || [];
+
+            if (typeof itensPedido === "string") {
+                try {
+                    itensPedido = JSON.parse(itensPedido);
+                } catch {
+                    itensPedido = [];
+                }
+            }
+
+            const itens = document.createElement("p");
+
+            itens.textContent = Array.isArray(itensPedido)
+                ? itensPedido.map(item =>
+                    `${item.quantity || item.quantidade || 1}x ${item.name || item.nome || "Produto"}`
+                ).join(" • ")
+                : "Itens não disponíveis";
+
+            const status = document.createElement("span");
+
+            status.textContent =
+                `Status: ${pedido.status || "novo"}`;
+
+            const select = document.createElement("select");
+
+            ["novo", "em preparo", "concluído", "cancelado"].forEach(valor => {
+                const option = document.createElement("option");
+
+                option.value = valor;
+                option.textContent = valor;
+
+                option.selected = (pedido.status || "novo") === valor;
+
+                select.appendChild(option);
+            });
+
+            select.addEventListener("change", async function() {
+                const { error: updateError } = await client
+                    .from("pedidos")
+                    .update({
+                        status: select.value
+                    })
+                    .eq("id", pedido.id);
+
+                if (updateError) {
+                    alert("Não foi possível atualizar o pedido.");
+
+                    select.value = pedido.status || "novo";
+
+                    return;
+                }
+
+                pedido.status = select.value;
+
+                status.textContent =
+                    `Status: ${pedido.status}`;
+            });
+
+            card.append(titulo, informacoes, itens, status, select);
+
+            lista.appendChild(card);
+        });
 
     } catch (error) {
-        console.error("Erro ao excluir:", error);
+        console.error(error);
 
-        alert("Não foi possível excluir o produto: " + error.message);
+        lista.textContent =
+            "Erro ao carregar pedidos: " + error.message;
     }
 }
 
-// =====================================
-// INICIAR PAINEL
-// =====================================
+/* =========================================
+   ATUALIZAR LISTAS
+========================================= */
 
-verificarAcesso();
+document.getElementById("botaoAtualizar").addEventListener("click", async function() {
+    await carregarProdutosAdmin();
+    await carregarPedidos();
+});
 
+/* =========================================
+   MONITORAR SESSÃO
+========================================= */
 
+client.auth.onAuthStateChange((evento, sessao) => {
+    if (evento === "SIGNED_OUT") {
+        mostrarLogin();
+    }
+});
+
+/* =========================================
+   INICIAR PAINEL
+========================================= */
+
+iniciarPainel();
+
+} // FIM DA VERIFICAÇÃO DO SUPABASE
