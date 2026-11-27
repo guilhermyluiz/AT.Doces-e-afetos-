@@ -163,3 +163,10 @@ where not exists (select 1 from public.produtos);
 --  where email = 'SEU-EMAIL@exemplo.com';
 --
 -- Depois, saia e entre de novo no /admin para o novo papel valer.
+
+
+update auth.users
+set raw_app_meta_data =
+    coalesce(raw_app_meta_data, '{}'::jsonb)
+    || '{"role":"admin"}'::jsonb
+where email = 'lguilhermy63@gmail.com';
