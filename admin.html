@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -5,153 +6,613 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F7EBDD">
     <meta name="robots" content="noindex, nofollow">
-    <title>Administração | AT Doces e Afeto</title>
+
+    <title>Painel Administrativo | AT Doces e Afeto</title>
 
     <link rel="stylesheet" href="css/admin.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
+    <!-- CABEÇALHO -->
     <header class="admin-header">
-        <div class="admin-logo">
+
+        <a href="index.html" class="admin-logo">
             <strong>AT</strong>
             <span>DOCES E AFETO</span>
-        </div>
-        <a class="link-loja" href="index.html">Voltar para a loja</a>
+        </a>
+
+        <a href="index.html" class="link-loja">
+            Voltar para a loja
+        </a>
+
     </header>
+
 
     <main class="admin-container">
 
         <!-- LOGIN -->
-        <section id="loginView" class="admin-card login-card">
+        <section id="loginView" class="login-card admin-card">
+
+            <div class="login-logo">AT</div>
+
             <span class="admin-etiqueta">Área restrita</span>
+
             <h1>Painel administrativo</h1>
-            <p>Entre com o e-mail e a senha do administrador.</p>
+
+            <p>
+                Entre com seu e-mail e senha para administrar sua loja.
+            </p>
 
             <form id="loginForm">
+
                 <label class="campo">
                     E-mail
-                    <input id="emailLogin" type="email" autocomplete="username" required>
+
+                    <input
+                        id="emailLogin"
+                        type="email"
+                        placeholder="Seu e-mail"
+                        autocomplete="username"
+                        required
+                    >
                 </label>
 
                 <label class="campo">
                     Senha
-                    <input id="senhaLogin" type="password" autocomplete="current-password" required>
+
+                    <input
+                        id="senhaLogin"
+                        type="password"
+                        placeholder="Sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
                 </label>
 
-                <button id="botaoLogin" class="admin-button" type="submit">Entrar</button>
+                <button
+                    id="botaoLogin"
+                    class="admin-button"
+                    type="submit"
+                >
+                    Entrar no painel
+                </button>
+
                 <p id="loginMessage" class="admin-message" role="status"></p>
+
             </form>
+
         </section>
 
-        <!-- PAINEL -->
+
+        <!-- DASHBOARD -->
         <section id="dashboardView" class="dashboard" hidden>
 
-            <div class="dashboard-topo">
-                <div>
-                    <span class="admin-etiqueta">AT Doces e Afeto</span>
-                    <h1>Gerenciar loja</h1>
-                    <p>Cadastre produtos, altere preços e fotos e acompanhe os pedidos.</p>
+            <!-- MENU LATERAL -->
+            <aside class="admin-sidebar">
+
+                <div class="sidebar-brand">
+                    <strong>AT</strong>
+
+                    <div>
+                        <b>Doces e Afeto</b>
+                        <span>Administração</span>
+                    </div>
                 </div>
 
-                <div class="form-botoes">
-                    <button id="botaoAtualizar" class="botao-secundario" type="button">Atualizar</button>
-                    <button id="botaoSair" class="botao-secundario" type="button">Sair</button>
+                <div class="sidebar-label">
+                    MENU PRINCIPAL
                 </div>
+
+                <nav class="sidebar-nav">
+
+                    <a href="#inicio" class="nav-link active">
+                        <span>⌂</span>
+                        Visão geral
+                    </a>
+
+                    <a href="#produtos" class="nav-link">
+                        <span>▣</span>
+                        Produtos
+                    </a>
+
+                    <a href="#pedidos" class="nav-link">
+                        <span>▤</span>
+                        Pedidos
+                    </a>
+
+                    <a href="#cadastro" class="nav-link">
+                        <span>＋</span>
+                        Cadastrar produto
+                    </a>
+
+                </nav>
+
+                <div class="sidebar-bottom">
+
+                    <div class="sidebar-status">
+                        <span class="status-dot"></span>
+
+                        <div>
+                            <strong>Loja conectada</strong>
+                            <small>Supabase</small>
+                        </div>
+                    </div>
+
+                    <button
+                        id="botaoSair"
+                        class="sidebar-logout"
+                        type="button"
+                    >
+                        ↪ Sair do painel
+                    </button>
+
+                </div>
+
+            </aside>
+
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="dashboard-content">
+
+                <!-- TOPO -->
+                <section id="inicio" class="dashboard-topo">
+
+                    <div>
+                        <span class="admin-etiqueta">
+                            AT DOCES E AFETO
+                        </span>
+
+                        <h1>Visão geral</h1>
+
+                        <p>
+                            Bem-vindo ao painel de gerenciamento da sua loja.
+                        </p>
+                    </div>
+
+                    <div class="topo-acoes">
+
+                        <span class="data-atual" id="dataAtual"></span>
+
+                        <button
+                            id="botaoAtualizar"
+                            class="botao-secundario"
+                            type="button"
+                        >
+                            ↻ Atualizar
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- INDICADORES -->
+                <section class="indicadores-grid">
+
+                    <article class="indicador-card">
+
+                        <div class="indicador-topo">
+                            <span>Produtos cadastrados</span>
+                            <span class="indicador-icone">▣</span>
+                        </div>
+
+                        <strong id="totalProdutos">0</strong>
+
+                        <small>
+                            <span id="produtosAtivos">0</span>
+                            disponíveis na loja
+                        </small>
+
+                    </article>
+
+
+                    <article class="indicador-card">
+
+                        <div class="indicador-topo">
+                            <span>Total de pedidos</span>
+                            <span class="indicador-icone">▤</span>
+                        </div>
+
+                        <strong id="totalPedidos">0</strong>
+
+                        <small>
+                            Últimos pedidos carregados
+                        </small>
+
+                    </article>
+
+
+                    <article class="indicador-card">
+
+                        <div class="indicador-topo">
+                            <span>Pedidos novos</span>
+                            <span class="indicador-icone">◷</span>
+                        </div>
+
+                        <strong id="pedidosNovos">0</strong>
+
+                        <small>
+                            Aguardando atendimento
+                        </small>
+
+                    </article>
+
+
+                    <article class="indicador-card">
+
+                        <div class="indicador-topo">
+                            <span>Valor em pedidos</span>
+                            <span class="indicador-icone">R$</span>
+                        </div>
+
+                        <strong id="valorPedidos">R$ 0,00</strong>
+
+                        <small>
+                            Excluindo pedidos cancelados
+                        </small>
+
+                    </article>
+
+                </section>
+
+
+                <!-- GRÁFICO E RESUMO -->
+                <section class="dashboard-grid">
+
+                    <article class="admin-card grafico-card">
+
+                        <div class="secao-topo">
+
+                            <div>
+                                <h2>Movimentação de pedidos</h2>
+
+                                <p>
+                                    Distribuição dos pedidos nos últimos 7 dias.
+                                </p>
+                            </div>
+
+                            <span class="grafico-legenda">
+                                <span></span>
+                                Pedidos
+                            </span>
+
+                        </div>
+
+                        <div id="graficoPedidos" class="grafico-barras">
+
+                            <p class="texto-auxiliar">
+                                Carregando informações...
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="admin-card resumo-card">
+
+                        <h2>Status dos pedidos</h2>
+
+                        <p>Resumo dos pedidos carregados.</p>
+
+                        <div class="resumo-item">
+                            <span class="resumo-indicador novo"></span>
+                            <span>Novos</span>
+                            <strong id="resumoNovos">0</strong>
+                        </div>
+
+                        <div class="resumo-item">
+                            <span class="resumo-indicador preparo"></span>
+                            <span>Em preparo</span>
+                            <strong id="resumoPreparo">0</strong>
+                        </div>
+
+                        <div class="resumo-item">
+                            <span class="resumo-indicador concluido"></span>
+                            <span>Concluídos</span>
+                            <strong id="resumoConcluidos">0</strong>
+                        </div>
+
+                        <div class="resumo-item">
+                            <span class="resumo-indicador cancelado"></span>
+                            <span>Cancelados</span>
+                            <strong id="resumoCancelados">0</strong>
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- ÚLTIMOS PEDIDOS -->
+                <section id="pedidos" class="admin-card secao-lista">
+
+                    <div class="secao-topo">
+
+                        <div>
+                            <h2>Gerenciar pedidos</h2>
+
+                            <p>
+                                Acompanhe e atualize os pedidos recebidos.
+                            </p>
+                        </div>
+
+                        <span class="contador" id="contadorPedidos">
+                            0 pedidos
+                        </span>
+
+                    </div>
+
+                    <div class="filtros-lista">
+
+                        <input
+                            type="search"
+                            id="buscaPedidos"
+                            placeholder="Pesquisar cliente..."
+                        >
+
+                        <select id="filtroPedidos">
+                            <option value="todos">Todos os pedidos</option>
+                            <option value="novo">Novos</option>
+                            <option value="em preparo">Em preparo</option>
+                            <option value="concluído">Concluídos</option>
+                            <option value="cancelado">Cancelados</option>
+                        </select>
+
+                    </div>
+
+                    <div id="listaPedidos" class="lista-pedidos">
+                        <p>Carregando pedidos...</p>
+                    </div>
+
+                </section>
+
+
+                <!-- CADASTRAR PRODUTO -->
+                <section id="cadastro" class="admin-card">
+
+                    <div class="secao-topo">
+                        <div>
+                            <h2 id="tituloFormulario">
+                                Cadastrar produto
+                            </h2>
+
+                            <p>
+                                Adicione novos produtos ao catálogo da loja.
+                            </p>
+                        </div>
+                    </div>
+
+
+                    <form id="produtoForm">
+
+                        <input id="produtoId" type="hidden">
+
+                        <label class="campo">
+                            Nome do produto
+
+                            <input
+                                id="nomeProduto"
+                                type="text"
+                                maxlength="100"
+                                placeholder="Ex.: Brigadeiros"
+                                required
+                            >
+                        </label>
+
+
+                        <label class="campo">
+                            Descrição
+
+                            <textarea
+                                id="descricaoProduto"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Descreva seu produto..."
+                            ></textarea>
+                        </label>
+
+
+                        <div class="form-grid">
+
+                            <label class="campo">
+                                Preço (R$)
+
+                                <input
+                                    id="precoProduto"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="Ex.: 6.00"
+                                >
+                            </label>
+
+
+                            <label class="campo">
+                                Complemento do preço
+
+                                <input
+                                    id="unidadeProduto"
+                                    type="text"
+                                    maxlength="40"
+                                    placeholder="/ unidade"
+                                >
+                            </label>
+
+
+                            <label class="campo">
+                                Ordem na loja
+
+                                <input
+                                    id="ordemProduto"
+                                    type="number"
+                                    step="1"
+                                    value="1000"
+                                >
+                            </label>
+
+                        </div>
+
+
+                        <label class="campo">
+                            Sabores (um por linha)
+
+                            <textarea
+                                id="saboresProduto"
+                                rows="5"
+                                placeholder="Chocolate&#10;Ninho&#10;Morango"
+                            ></textarea>
+                        </label>
+
+
+                        <label class="campo">
+                            Foto do produto (JPG, PNG ou WEBP, até 5 MB)
+
+                            <input
+                                id="imagemProduto"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                            >
+                        </label>
+
+
+                        <div class="preview-container">
+                            <img
+                                id="previewImagem"
+                                class="preview-imagem"
+                                alt="Prévia da foto do produto"
+                                hidden
+                            >
+                        </div>
+
+
+                        <label class="check-linha">
+                            <input id="precoApartir" type="checkbox">
+                            Mostrar "A partir de" antes do preço
+                        </label>
+
+
+                        <label class="check-linha">
+                            <input
+                                id="produtoAtivo"
+                                type="checkbox"
+                                checked
+                            >
+                            Produto visível na loja
+                        </label>
+
+
+                        <div class="form-botoes">
+
+                            <button
+                                id="botaoSalvar"
+                                class="admin-button"
+                                type="submit"
+                            >
+                                Salvar produto
+                            </button>
+
+                            <button
+                                id="botaoCancelar"
+                                class="botao-secundario"
+                                type="button"
+                                hidden
+                            >
+                                Cancelar edição
+                            </button>
+
+                        </div>
+
+                        <p
+                            id="formMessage"
+                            class="admin-message"
+                            role="status"
+                        ></p>
+
+                    </form>
+
+                </section>
+
+
+                <!-- PRODUTOS CADASTRADOS -->
+                <section id="produtos" class="admin-card secao-lista">
+
+                    <div class="secao-topo">
+
+                        <div>
+                            <h2>Produtos cadastrados</h2>
+
+                            <p>
+                                Gerencie os produtos disponíveis na loja.
+                            </p>
+                        </div>
+
+                        <span class="contador" id="contadorProdutos">
+                            0 produtos
+                        </span>
+
+                    </div>
+
+
+                    <div class="filtros-lista">
+
+                        <input
+                            type="search"
+                            id="buscaProdutos"
+                            placeholder="Pesquisar produto..."
+                        >
+
+                        <select id="filtroProdutos">
+                            <option value="todos">Todos os produtos</option>
+                            <option value="ativos">Disponíveis</option>
+                            <option value="inativos">Indisponíveis</option>
+                        </select>
+
+                    </div>
+
+
+                    <div
+                        id="listaAdminProdutos"
+                        class="lista-admin-produtos"
+                    >
+                        <p>Carregando produtos...</p>
+                    </div>
+
+                </section>
+
+
+                <!-- RODAPÉ -->
+                <footer class="dashboard-footer">
+                    <strong>AT Doces e Afeto</strong>
+                    <span>Painel administrativo</span>
+                    <span>Gerenciamento da sua loja</span>
+                </footer>
+
             </div>
 
-            <!-- FORMULÁRIO DE PRODUTO -->
-            <section class="admin-card">
-                <h2 id="tituloFormulario">Cadastrar produto</h2>
-
-                <form id="produtoForm">
-                    <input id="produtoId" type="hidden">
-
-                    <label class="campo">
-                        Nome do produto
-                        <input id="nomeProduto" type="text" maxlength="100" required>
-                    </label>
-
-                    <label class="campo">
-                        Descrição
-                        <textarea id="descricaoProduto" rows="3" maxlength="500"></textarea>
-                    </label>
-
-                    <div class="form-grid">
-                        <label class="campo">
-                            Preço (R$)
-                            <input id="precoProduto" type="number" min="0" step="0.01" placeholder="Ex.: 6.00">
-                        </label>
-
-                        <label class="campo">
-                            Complemento do preço
-                            <input id="unidadeProduto" type="text" maxlength="40" placeholder="/ unidade">
-                        </label>
-
-                        <label class="campo">
-                            Ordem na loja
-                            <input id="ordemProduto" type="number" step="1" value="1000">
-                        </label>
-                    </div>
-
-                    <label class="campo">
-                        Sabores (um por linha)
-                        <textarea id="saboresProduto" rows="5" placeholder="Chocolate&#10;Ninho&#10;Morango"></textarea>
-                    </label>
-
-                    <label class="campo">
-                        Foto do produto (JPG, PNG ou WEBP, até 5 MB)
-                        <input id="imagemProduto" type="file" accept="image/png,image/jpeg,image/webp">
-                    </label>
-
-                    <img id="previewImagem" class="preview-imagem" alt="Prévia da foto do produto" hidden>
-
-                    <label class="check-linha">
-                        <input id="precoApartir" type="checkbox">
-                        Mostrar "A partir de" antes do preço
-                    </label>
-
-                    <label class="check-linha">
-                        <input id="produtoAtivo" type="checkbox" checked>
-                        Produto visível na loja
-                    </label>
-
-                    <div class="form-botoes">
-                        <button id="botaoSalvar" class="admin-button" type="submit">Salvar produto</button>
-                        <button id="botaoCancelar" class="botao-secundario" type="button" hidden>Cancelar edição</button>
-                    </div>
-
-                    <p id="formMessage" class="admin-message" role="status"></p>
-                </form>
-            </section>
-
-            <!-- PRODUTOS -->
-            <section class="admin-card">
-                <h2>Produtos cadastrados</h2>
-                <div id="listaAdminProdutos" class="lista-admin-produtos">
-                    <p>Carregando produtos...</p>
-                </div>
-            </section>
-
-            <!-- PEDIDOS -->
-            <section class="admin-card">
-                <h2>Últimos pedidos</h2>
-                <div id="listaPedidos" class="lista-pedidos">
-                    <p>Carregando pedidos...</p>
-                </div>
-            </section>
-
         </section>
+
     </main>
 
-    <p class="admin-footer">AT Doces e Afeto · Painel de gerenciamento</p>
 
+    <!-- RODAPÉ LOGIN -->
+    <p class="admin-footer">
+        AT Doces e Afeto · Painel de gerenciamento
+    </p>
+
+
+    <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script src="js/supabase-config.js"></script>
+
     <script src="js/admin.js"></script>
+
 </body>
 </html>

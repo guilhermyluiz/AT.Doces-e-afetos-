@@ -12,23 +12,17 @@
 
     <title>AT Doces e Afeto</title>
 
-    <!-- CSS PRINCIPAL -->
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- FONTES -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
 </head>
 
 <body>
 
-    <!-- =================================
-         CABEÇALHO
-    ================================== -->
-
+    <!-- CABEÇALHO -->
     <header class="header">
 
         <a href="#inicio" class="logo">
@@ -44,31 +38,19 @@
             <a href="#contato">Contato</a>
         </nav>
 
-        <button
-            type="button"
-            class="btn-carrinho"
-            onclick="abrirCarrinho()">
-
-            🛒 Carrinho (
-            <span id="contadorCarrinho">0</span>
-            )
-
+        <button type="button" class="btn-carrinho" onclick="abrirCarrinho()">
+            🛒 Carrinho (<span id="contadorCarrinho">0</span>)
         </button>
 
     </header>
 
 
-    <!-- =================================
-         INÍCIO
-    ================================== -->
-
+    <!-- INÍCIO -->
     <section class="hero" id="inicio">
 
         <div class="hero-content">
 
-            <span class="subtitulo">
-                AT DOCES E AFETO
-            </span>
+            <span class="subtitulo">AT DOCES E AFETO</span>
 
             <h1>
                 Um toque de<br>
@@ -88,30 +70,20 @@
         </div>
 
         <div class="hero-image">
-
             <img
                 src="https://instasize.com/api/image/16e03a9ee07c4c20b4f3758db686e45cbc199058061abebd74a2b4666bc52c1f.jpeg"
                 alt="Doces especiais da AT Doces e Afeto">
-
         </div>
 
     </section>
 
 
-    <!-- =================================
-         SOBRE NÓS
-    ================================== -->
-
+    <!-- SOBRE -->
     <section class="sobre" id="sobre">
 
-        <span class="subtitulo">
-            UM POUCO SOBRE NÓS
-        </span>
+        <span class="subtitulo">UM POUCO SOBRE NÓS</span>
 
-        <h2>
-            Feito com carinho,<br>
-            pensado para você.
-        </h2>
+        <h2>Feito com carinho,<br>pensado para você.</h2>
 
         <p>
             Na AT Doces e Afeto, acreditamos que os melhores
@@ -128,22 +100,14 @@
     </section>
 
 
-    <!-- =================================
-         PRODUTOS
-         CARREGADOS PELO SUPABASE
-    ================================== -->
-
+    <!-- PRODUTOS -->
     <section class="produtos" id="produtos">
 
         <div class="section-title">
 
-            <span class="subtitulo">
-                NOSSO CARDÁPIO
-            </span>
+            <span class="subtitulo">NOSSO CARDÁPIO</span>
 
-            <h2>
-                Delícias feitas para você
-            </h2>
+            <h2>Delícias feitas para você</h2>
 
             <p>
                 Conheça nossas opções e escolha seu favorito.
@@ -151,14 +115,12 @@
 
         </div>
 
-        <!--
-            Os produtos serão carregados automaticamente
-            da tabela public.produtos do Supabase.
-        -->
 
+        <!-- PRODUTOS CARREGADOS PELO SUPABASE -->
         <div
             class="produtos-grid"
-            id="produtosGrid">
+            id="produtosGrid"
+            aria-live="polite">
 
             <p class="produtos-status">
                 Carregando nossos doces...
@@ -166,8 +128,8 @@
 
         </div>
 
-        <!-- VER MAIS PRODUTOS -->
 
+        <!-- BOTÃO MOSTRAR MAIS / MOSTRAR MENOS -->
         <div
             class="ver-mais-container"
             id="verMaisContainer"
@@ -177,10 +139,9 @@
                 type="button"
                 class="btn-ver-mais"
                 id="btnVerMais"
-                aria-expanded="false"
-                onclick="alternarProdutos()">
+                aria-expanded="false">
 
-                Ver mais produtos
+                Mostrar mais produtos
 
             </button>
 
@@ -189,23 +150,14 @@
     </section>
 
 
-    <!-- =================================
-         CONTATO
-    ================================== -->
-
+    <!-- CONTATO -->
     <section class="contato" id="contato">
 
-        <span class="subtitulo">
-            VAMOS ADOÇAR SEU DIA?
-        </span>
+        <span class="subtitulo">VAMOS ADOÇAR SEU DIA?</span>
 
-        <h2>
-            Tire a sua dúvida!
-        </h2>
+        <h2>Tire a sua dúvida!</h2>
 
-        <p>
-            Entre em contato conosco pelo WhatsApp.
-        </p>
+        <p>Entre em contato conosco pelo WhatsApp.</p>
 
         <a
             href="#"
@@ -219,10 +171,7 @@
     </section>
 
 
-    <!-- =================================
-         MODAL DE PERSONALIZAÇÃO
-    ================================== -->
-
+    <!-- MODAL DE PERSONALIZAÇÃO -->
     <div
         class="modal-pedido"
         id="modalPedido"
@@ -246,9 +195,7 @@
 
             <div class="modal-cabecalho">
 
-                <span class="subtitulo">
-                    MONTE SEU PEDIDO
-                </span>
+                <span class="subtitulo">MONTE SEU PEDIDO</span>
 
                 <h2 id="nomeProduto">
                     Personalize seu produto
@@ -264,15 +211,13 @@
 
             <form id="formPedido">
 
-                <!-- SABOR -->
-
                 <div class="campo-pedido">
 
                     <label for="saborProduto">
                         Escolha seu sabor
                     </label>
 
-                    <select id="saborProduto" required>
+                    <select id="saborProduto">
 
                         <option value="">
                             Selecione um sabor
@@ -282,8 +227,6 @@
 
                 </div>
 
-
-                <!-- QUANTIDADE -->
 
                 <div class="campo-pedido">
 
@@ -302,8 +245,6 @@
                 </div>
 
 
-                <!-- OBSERVAÇÕES -->
-
                 <div class="campo-pedido">
 
                     <label for="observacoes">
@@ -317,8 +258,6 @@
 
                 </div>
 
-
-                <!-- BOTÕES -->
 
                 <div class="modal-acoes">
 
@@ -348,10 +287,7 @@
     </div>
 
 
-    <!-- =================================
-         MODAL DO CARRINHO
-    ================================== -->
-
+    <!-- MODAL DO CARRINHO -->
     <div
         class="modal-carrinho"
         id="modalCarrinho"
@@ -375,23 +311,16 @@
 
             <div class="modal-cabecalho">
 
-                <span class="subtitulo">
-                    SEU PEDIDO
-                </span>
+                <span class="subtitulo">SEU PEDIDO</span>
 
-                <h2 id="tituloCarrinho">
-                    Meu carrinho
-                </h2>
+                <h2 id="tituloCarrinho">Meu carrinho</h2>
 
-                <p>
-                    Confira seus produtos antes de finalizar.
-                </p>
+                <p>Confira seus produtos antes de finalizar.</p>
 
             </div>
 
 
-            <!-- LISTA DE PRODUTOS -->
-
+            <!-- ITENS DO CARRINHO -->
             <div
                 id="listaCarrinho"
                 class="lista-carrinho">
@@ -404,23 +333,17 @@
             </div>
 
 
-            <!-- TOTAL -->
-
+            <!-- RESUMO DO PEDIDO -->
             <div class="carrinho-resumo">
 
-                <span>
-                    Total do pedido:
-                </span>
+                <span>Total do pedido:</span>
 
-                <strong id="totalCarrinho">
-                    R$ 0,00
-                </strong>
+                <strong id="totalCarrinho">R$ 0,00</strong>
 
             </div>
 
 
-            <!-- FINALIZAÇÃO -->
-
+            <!-- FORMULÁRIO DE FINALIZAÇÃO -->
             <form id="formFinalizar">
 
                 <div class="campo-pedido">
@@ -444,21 +367,15 @@
                         Forma de pagamento
                     </label>
 
-                    <select
-                        id="pagamentoFinalizacao"
-                        required>
+                    <select id="pagamentoFinalizacao" required>
 
                         <option value="">
                             Escolha uma forma de pagamento
                         </option>
 
-                        <option value="Pix">
-                            Pix
-                        </option>
+                        <option value="Pix">Pix</option>
 
-                        <option value="Dinheiro">
-                            Dinheiro
-                        </option>
+                        <option value="Dinheiro">Dinheiro</option>
 
                         <option value="Cartão de crédito">
                             Cartão de crédito
@@ -488,10 +405,7 @@
     </div>
 
 
-    <!-- =================================
-         BOTÃO FLUTUANTE WHATSAPP
-    ================================== -->
-
+    <!-- BOTÃO FLUTUANTE WHATSAPP -->
     <a
         href="#"
         class="whatsapp"
@@ -505,48 +419,41 @@
     </a>
 
 
-    <!-- =================================
-         RODAPÉ
-    ================================== -->
-
+    <!-- RODAPÉ -->
     <footer>
 
         <div class="footer-logo">
             AT Doces e Afeto
         </div>
 
-        <p>
-            Doces feitos com amor e carinho.
-        </p>
+        <p>Doces feitos com amor e carinho.</p>
 
         <p class="copyright">
-            © 2026 AT Doces e Afeto.
-            Todos os direitos reservados.
+            © <span id="anoAtual">2026</span>
+            AT Doces e Afeto. Todos os direitos reservados.
         </p>
 
     </footer>
 
 
-    <!-- =================================
-         INTEGRAÇÃO SUPABASE
-    ================================== -->
+    <!-- SCRIPTS -->
 
-    <!-- Biblioteca oficial Supabase -->
+    <!-- Biblioteca Supabase -->
     <script
         src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
         defer>
     </script>
 
-    <!-- Configuração do banco -->
-    <script
-        src="js/supabase-config.js"
-        defer>
-    </script>
+    <!-- Configuração do Supabase -->
+    <script src="js/supabase-config.js" defer></script>
 
-    <!-- Sistema principal da loja -->
-    <script
-        src="js/script.js"
-        defer>
+    <!-- JavaScript principal -->
+    <script src="js/script.js" defer></script>
+
+    <!-- Ano automático -->
+    <script>
+        document.getElementById("anoAtual").textContent =
+            new Date().getFullYear();
     </script>
 
 </body>
