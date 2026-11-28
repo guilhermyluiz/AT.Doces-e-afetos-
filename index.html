@@ -7,7 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description" content="AT Doces e Afeto — doces artesanais preparados com carinho para adoçar seus momentos.">
-
     <meta name="theme-color" content="#F7EBDD">
 
     <title>AT Doces e Afeto</title>
@@ -35,6 +34,7 @@
             <a href="#inicio">Início</a>
             <a href="#sobre">Sobre nós</a>
             <a href="#produtos">Produtos</a>
+            <a href="#" onclick="abrirMeusPedidos(); return false;">Meus Pedidos</a>
             <a href="#contato">Contato</a>
         </nav>
 
@@ -115,8 +115,6 @@
 
         </div>
 
-
-        <!-- PRODUTOS CARREGADOS PELO SUPABASE -->
         <div
             class="produtos-grid"
             id="produtosGrid"
@@ -128,8 +126,6 @@
 
         </div>
 
-
-        <!-- BOTÃO MOSTRAR MAIS / MOSTRAR MENOS -->
         <div
             class="ver-mais-container"
             id="verMaisContainer"
@@ -150,6 +146,43 @@
     </section>
 
 
+<!-- INSTAGRAM -->
+<section class="instagram" id="instagram">
+
+    <div class="instagram-conteudo">
+
+        <span class="instagram-subtitulo">
+            SIGA NOSSA DOÇURA
+        </span>
+
+        <h2>Um mundo de sabores no Instagram</h2>
+
+        <p>
+            Acompanhe nossas novidades, conheça nossas delícias
+            e descubra cada detalhe preparado com carinho
+            especialmente para você.
+        </p>
+
+        <a
+            href="https://www.instagram.com/at.doceseafeto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="instagram-botao"
+        >
+           <span class="instagram-icone">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1"/>
+    </svg>
+</span>
+            @at.doceseafeto
+        </a>
+
+    </div>
+
+</section>
+
     <!-- CONTATO -->
     <section class="contato" id="contato">
 
@@ -157,7 +190,6 @@
 
         <h2>Tire a sua dúvida!</h2>
 
-        <p>Entre em contato conosco pelo WhatsApp.</p>
 
         <a
             href="#"
@@ -169,6 +201,82 @@
         </a>
 
     </section>
+
+
+    <!-- MODAL DE MEUS PEDIDOS -->
+    <div
+        class="modal-carrinho"
+        id="modalMeusPedidos"
+        aria-hidden="true">
+
+        <div
+            class="carrinho-conteudo"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tituloMeusPedidos">
+
+            <button
+                type="button"
+                class="fechar-modal"
+                onclick="fecharMeusPedidos()"
+                aria-label="Fechar">
+
+                &times;
+
+            </button>
+
+            <div class="modal-cabecalho">
+
+                <span class="subtitulo">AT DOCES E AFETO</span>
+
+                <h2 id="tituloMeusPedidos">Meus Pedidos</h2>
+
+                <p>
+                    Acompanhe sua encomenda e veja o andamento
+                    da preparação dos seus doces.
+                </p>
+
+            </div>
+
+            <form id="formConsultarPedido">
+
+                <div class="campo-pedido">
+
+                    <label for="codigoRastreamento">
+                        Código de rastreamento
+                    </label>
+
+                    <input
+                        type="text"
+                        id="codigoRastreamento"
+                        placeholder="Ex.: AT-ABC12345"
+                        maxlength="40"
+                        autocomplete="off"
+                        required>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-finalizar">
+
+                    Consultar pedido
+
+                </button>
+
+                <div
+                    id="resultadoPedido"
+                    class="resultado-pedido"
+                    aria-live="polite"
+                    role="status"
+                    hidden>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
 
 
     <!-- MODAL DE PERSONALIZAÇÃO -->
@@ -208,7 +316,6 @@
 
             </div>
 
-
             <form id="formPedido">
 
                 <div class="campo-pedido">
@@ -218,15 +325,10 @@
                     </label>
 
                     <select id="saborProduto">
-
-                        <option value="">
-                            Selecione um sabor
-                        </option>
-
+                        <option value="">Selecione um sabor</option>
                     </select>
 
                 </div>
-
 
                 <div class="campo-pedido">
 
@@ -244,7 +346,6 @@
 
                 </div>
 
-
                 <div class="campo-pedido">
 
                     <label for="observacoes">
@@ -257,7 +358,6 @@
                         rows="4"></textarea>
 
                 </div>
-
 
                 <div class="modal-acoes">
 
@@ -319,8 +419,6 @@
 
             </div>
 
-
-            <!-- ITENS DO CARRINHO -->
             <div
                 id="listaCarrinho"
                 class="lista-carrinho">
@@ -332,8 +430,6 @@
 
             </div>
 
-
-            <!-- RESUMO DO PEDIDO -->
             <div class="carrinho-resumo">
 
                 <span>Total do pedido:</span>
@@ -342,8 +438,6 @@
 
             </div>
 
-
-            <!-- FORMULÁRIO DE FINALIZAÇÃO -->
             <form id="formFinalizar">
 
                 <div class="campo-pedido">
@@ -360,7 +454,6 @@
 
                 </div>
 
-
                 <div class="campo-pedido">
 
                     <label for="pagamentoFinalizacao">
@@ -374,21 +467,13 @@
                         </option>
 
                         <option value="Pix">Pix</option>
-
                         <option value="Dinheiro">Dinheiro</option>
-
-                        <option value="Cartão de crédito">
-                            Cartão de crédito
-                        </option>
-
-                        <option value="Cartão de débito">
-                            Cartão de débito
-                        </option>
+                        <option value="Cartão de crédito">Cartão de crédito</option>
+                        <option value="Cartão de débito">Cartão de débito</option>
 
                     </select>
 
                 </div>
-
 
                 <button
                     type="submit"
@@ -437,23 +522,55 @@
 
 
     <!-- SCRIPTS -->
-
-    <!-- Biblioteca Supabase -->
     <script
         src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
         defer>
     </script>
 
-    <!-- Configuração do Supabase -->
     <script src="js/supabase-config.js" defer></script>
 
-    <!-- JavaScript principal -->
     <script src="js/script.js" defer></script>
 
-    <!-- Ano automático -->
     <script>
         document.getElementById("anoAtual").textContent =
             new Date().getFullYear();
+
+        // ABRIR MEUS PEDIDOS
+        function abrirMeusPedidos() {
+            const modal = document.getElementById("modalMeusPedidos");
+
+            modal.style.display = "flex";
+            modal.setAttribute("aria-hidden", "false");
+
+            document.body.style.overflow = "hidden";
+
+            document.getElementById("codigoRastreamento").focus();
+        }
+
+        // FECHAR MEUS PEDIDOS
+        function fecharMeusPedidos() {
+            const modal = document.getElementById("modalMeusPedidos");
+
+            modal.style.display = "none";
+            modal.setAttribute("aria-hidden", "true");
+
+            document.body.style.overflow = "";
+        }
+
+        // FECHAR AO CLICAR FORA DA CAIXINHA
+        document.getElementById("modalMeusPedidos")
+            .addEventListener("click", function(event) {
+                if (event.target === this) {
+                    fecharMeusPedidos();
+                }
+            });
+
+        // FECHAR COM ESC
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                fecharMeusPedidos();
+            }
+        });
     </script>
 
 </body>

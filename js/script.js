@@ -2,7 +2,7 @@
 /* =========================================
    AT DOCES E AFETO
    PRODUTOS, PERSONALIZAÇÃO, CARRINHO
-   SUPABASE, RASTREAMENTO E WHATSAPP
+   SUPABASE, MEUS PEDIDOS E WHATSAPP
 ========================================= */
 
 "use strict";
@@ -53,13 +53,21 @@ const totalCarrinho = document.getElementById("totalCarrinho");
 const contadorCarrinho = document.getElementById("contadorCarrinho");
 
 // =========================================
+// MODAL MEUS PEDIDOS
+// =========================================
+
+const modalMeusPedidos = document.getElementById("modalMeusPedidos");
+const formConsultarPedido = document.getElementById("formConsultarPedido");
+const codigoRastreamento = document.getElementById("codigoRastreamento");
+const resultadoPedido = document.getElementById("resultadoPedido");
+
+// =========================================
 // FINALIZAÇÃO
 // =========================================
 
 const formFinalizar = document.getElementById("formFinalizar");
 const nomeFinalizacao = document.getElementById("nomeFinalizacao");
 const pagamentoFinalizacao = document.getElementById("pagamentoFinalizacao");
-
 
 // =========================================
 // FUNÇÕES AUXILIARES
@@ -81,7 +89,6 @@ function formatarPreco(valor) {
         currency: "BRL"
     });
 }
-
 
 // =========================================
 // AVISOS DO SITE
@@ -108,14 +115,15 @@ function mostrarAviso(mensagem, duracao = 3000) {
     }, duracao);
 }
 
-
 // =========================================
 // GERAR CÓDIGO DE RASTREAMENTO
+// FORMATO: AT-A8K92M
+// EXATAMENTE 6 CARACTERES
 // =========================================
 
 function gerarCodigoRastreamento() {
     const caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const valores = new Uint8Array(8);
+    const valores = new Uint8Array(6);
 
     if (!window.crypto || !window.crypto.getRandomValues) {
         throw new Error("Não foi possível gerar o código de rastreamento.");
@@ -132,13 +140,28 @@ function gerarCodigoRastreamento() {
     return codigo;
 }
 
+// =========================================
+// CONTROLE DOS MODAIS
+// =========================================
 
-// =========================================
-// MODAIS
-// =========================================
+function obterModais() {
+    return [
+        modalPedido,
+        modalCarrinho,
+        modalMeusPedidos
+    ].filter(Boolean);
+}
 
 function abrirModal(modal) {
     if (!modal) return;
+
+    obterModais().forEach(outroModal => {
+        if (outroModal !== modal) {
+            outroModal.classList.remove("ativo");
+            outroModal.style.display = "none";
+            outroModal.setAttribute("aria-hidden", "true");
+        }
+    });
 
     modal.style.display = "flex";
     modal.classList.add("ativo");
@@ -154,12 +177,9 @@ function fecharModal(modal) {
     modal.style.display = "none";
     modal.setAttribute("aria-hidden", "true");
 
-    const existeModalAberto =
-        [modalPedido, modalCarrinho].some(item =>
-            item &&
-            item !== modal &&
-            item.classList.contains("ativo")
-        );
+    const existeModalAberto = obterModais().some(item =>
+        item.classList.contains("ativo")
+    );
 
     if (!existeModalAberto) {
         document.body.classList.remove("modal-aberto");
@@ -180,11 +200,203 @@ function abrirCarrinho() {
     abrirModal(modalCarrinho);
 }
 
-function fecharTodosModais() {
-    fecharPersonalizacao();
-    fecharCarrinho();
+function abrirMeusPedidos() {
+    if (!modalMeusPedidos) return;
+
+    abrirModal(modalMeusPedidos);
+
+    setTimeout(() => {
+        codigoRastreamento?.focus();
+    }, 100);
 }
 
+function fecharMeusPedidos() {
+    fecharModal(modalMeusPedidos);
+}
+
+function fecharTodosModais() {
+    obterModais().forEach(fecharModal);
+    produtoAtual = null;
+}
+
+// =========================================
+// MEUS PEDIDOS - FORMATAR STATUS
+// =========================================
+
+function formatarStatusPedido(status) {
+    const statusNormalizado = String(status || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+
+    const statusFormatados = {
+        "novo": {
+            titulo: "Pedido recebido",
+            descricao: "Recebemos seu pedido e estamos aguardando a confirmação."
+        },
+
+        "preparando": {
+            titulo: "Pedido em preparação",
+            descricao: "Estamos preparando seus doces com muito carinho."
+        },
+
+        "em preparo": {
+            titulo: "Pedido em preparação",
+            descricao: "Estamos preparando seus doces com muito carinho."
+        },
+
+        "finalizando": {
+            titulo: "Pedido em finalização",
+            descricao: "Seu pedido está passando pelos últimos cuidados."
+        },
+
+        "em finalizacao": {
+            titulo: "Pedido em finalização",
+            descricao: "Seu pedido está passando pelos últimos cuidados."
+        },
+
+        "concluido": {
+            titulo: "Pedido concluído",
+            descricao: "Seu pedido foi concluído. Obrigado por escolher a AT Doces e Afeto!"
+        },
+
+        "cancelado": {
+            titulo: "Pedido cancelado",
+            descricao: "Este pedido foi cancelado. Entre em contato pelo WhatsApp para mais informações."
+        }
+    };
+
+    return statusFormatados[statusNormalizado] || {
+        titulo: "Status atualizado",
+        descricao: "Seu pedido teve uma atualização. Entre em contato pelo WhatsApp para mais informações."
+    };
+}
+
+// =========================================
+// MEUS PEDIDOS - MOSTRAR RESULTADO
+// =========================================
+
+function mostrarResultadoPedido(titulo, descricao, erro = false) {
+    if (!resultadoPedido) return;
+
+    resultadoPedido.hidden = false;
+    resultadoPedido.classList.toggle("erro", erro);
+
+    resultadoPedido.innerHTML = `
+        <strong>${escaparHTML(titulo)}</strong>
+        <p>${escaparHTML(descricao)}</p>
+    `;
+}
+
+// =========================================
+// MEUS PEDIDOS - CONSULTAR STATUS
+// ACEITA CÓDIGOS NOVOS E ANTIGOS
+// =========================================
+
+async function consultarPedido(evento) {
+    evento.preventDefault();
+
+    const codigo = codigoRastreamento?.value
+        .trim()
+        .toUpperCase();
+
+    if (!codigo) {
+        mostrarResultadoPedido(
+            "Código não informado",
+            "Digite o código recebido ao finalizar seu pedido.",
+            true
+        );
+        return;
+    }
+
+    // Novos códigos: 6 caracteres depois de AT-
+    // Códigos antigos: continuam aceitos.
+
+    if (!/^AT-[A-Z2-9]{6,32}$/.test(codigo)) {
+        mostrarResultadoPedido(
+            "Código inválido",
+            "Confira o código e tente novamente.",
+            true
+        );
+        return;
+    }
+
+    if (!client) {
+        mostrarResultadoPedido(
+            "Sistema indisponível",
+            "Não foi possível conectar ao sistema. Tente novamente mais tarde.",
+            true
+        );
+        return;
+    }
+
+    const botao = formConsultarPedido?.querySelector('[type="submit"]');
+
+    if (botao?.disabled) return;
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Consultando...";
+    }
+
+    if (resultadoPedido) {
+        resultadoPedido.hidden = true;
+        resultadoPedido.classList.remove("erro");
+    }
+
+    try {
+        console.log("Consultando pedido:", codigo);
+
+        const { data, error } = await client.rpc(
+            "consultar_pedido",
+            { codigo: codigo }
+        );
+
+        console.log("Resposta do Supabase:", data);
+        console.log("Erro do Supabase:", error);
+
+        if (error) throw error;
+
+        const pedido = Array.isArray(data) ? data[0] : data;
+
+        console.log("Pedido encontrado:", pedido);
+
+        if (!pedido) {
+            mostrarResultadoPedido(
+                "Pedido não encontrado",
+                "Verifique o código informado. Se precisar, entre em contato pelo WhatsApp.",
+                true
+            );
+            return;
+        }
+
+        console.log("Status recebido do Supabase:", pedido.status);
+
+        const status = formatarStatusPedido(pedido.status);
+
+        mostrarResultadoPedido(
+            status.titulo,
+            status.descricao
+        );
+
+    } catch (erro) {
+        console.error("Erro ao consultar pedido:", erro);
+
+        mostrarResultadoPedido(
+            "Não foi possível consultar",
+            "Ocorreu um problema ao buscar seu pedido. Tente novamente mais tarde.",
+            true
+        );
+
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent = "Consultar pedido";
+        }
+    }
+}
 
 // =========================================
 // SUPABASE - CARREGAR PRODUTOS
@@ -235,7 +447,6 @@ async function carregarProdutos() {
             '<p class="produtos-status">Não foi possível carregar os produtos. Tente novamente mais tarde.</p>';
     }
 }
-
 
 // =========================================
 // RENDERIZAR PRODUTOS
@@ -311,7 +522,6 @@ function renderizarProdutos() {
     atualizarBotaoVerMais();
 }
 
-
 // =========================================
 // BOTÃO MOSTRAR MAIS
 // =========================================
@@ -340,7 +550,6 @@ function alternarProdutos() {
     mostrarTodosProdutos = !mostrarTodosProdutos;
     renderizarProdutos();
 }
-
 
 // =========================================
 // PERSONALIZAÇÃO DO PRODUTO
@@ -415,7 +624,6 @@ function abrirPersonalizacao(idProduto) {
     abrirModal(modalPedido);
 }
 
-
 // =========================================
 // ADICIONAR AO CARRINHO
 // =========================================
@@ -462,7 +670,6 @@ function adicionarAoCarrinho(evento) {
 
     mostrarAviso("Produto adicionado ao carrinho!");
 }
-
 
 // =========================================
 // ATUALIZAR CARRINHO
@@ -546,7 +753,6 @@ function atualizarCarrinho() {
     }
 }
 
-
 // =========================================
 // AÇÕES DOS ITENS DO CARRINHO
 // =========================================
@@ -572,7 +778,6 @@ function alterarItemCarrinho(acao, indice) {
 
     atualizarCarrinho();
 }
-
 
 // =========================================
 // FINALIZAR PEDIDO
@@ -606,9 +811,7 @@ async function finalizarPedido(evento) {
         return;
     }
 
-    const botaoFinalizar = formFinalizar?.querySelector(
-        '[type="submit"]'
-    );
+    const botaoFinalizar = formFinalizar?.querySelector('[type="submit"]');
 
     if (botaoFinalizar?.disabled) return;
 
@@ -617,8 +820,6 @@ async function finalizarPedido(evento) {
         botaoFinalizar.textContent = "Enviando...";
     }
 
-    // Abre a janela durante o clique do cliente
-    // para evitar bloqueio do navegador após a resposta do Supabase.
     let abaWhatsApp = null;
 
     try {
@@ -638,8 +839,6 @@ async function finalizarPedido(evento) {
         let codigoRastreamento = null;
         let erroInsercao = null;
 
-        // Tenta gerar e salvar um código exclusivo.
-        // Se houver colisão de código, gera outro.
         for (let tentativa = 0; tentativa < 3; tentativa++) {
             codigoRastreamento = gerarCodigoRastreamento();
 
@@ -663,7 +862,8 @@ async function finalizarPedido(evento) {
 
             erroInsercao = error;
 
-            // Código duplicado: tenta gerar outro.
+            // Se o código já existir, gera outro.
+
             if (error.code === "23505") {
                 continue;
             }
@@ -686,23 +886,20 @@ async function finalizarPedido(evento) {
         const linkWhatsApp =
             `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
 
-        // Limpa o carrinho somente depois do registro bem-sucedido.
         carrinho = [];
         atualizarCarrinho();
 
         fecharCarrinho();
         formFinalizar?.reset();
 
-        // Exibe o código para o cliente guardar.
         mostrarAviso(
             `Pedido registrado! Seu código é ${codigoRastreamento}`,
-            8000
+            10000
         );
 
         if (abaWhatsApp && !abaWhatsApp.closed) {
             abaWhatsApp.location.href = linkWhatsApp;
         } else {
-            // Caso o navegador bloqueie a nova aba.
             window.location.href = linkWhatsApp;
         }
 
@@ -724,7 +921,6 @@ async function finalizarPedido(evento) {
         }
     }
 }
-
 
 // =========================================
 // MENSAGEM DO WHATSAPP
@@ -757,14 +953,11 @@ function montarMensagemPedido(nome, pagamento, itens, total, codigo) {
     });
 
     mensagem += `\n*TOTAL: ${formatarPreco(total)}*`;
-
     mensagem += `\n\n*Código para acompanhar seu pedido:* ${codigo}`;
-
     mensagem += `\n\nAguardo a confirmação. Obrigado!`;
 
     return mensagem;
 }
-
 
 // =========================================
 // WHATSAPP GERAL
@@ -783,7 +976,6 @@ function pedirGeral() {
     abrirWhatsApp();
 }
 
-
 // =========================================
 // EVENTOS DOS PRODUTOS
 // =========================================
@@ -801,7 +993,6 @@ listaProdutos?.addEventListener("click", evento => {
     }
 });
 
-
 // =========================================
 // EVENTOS DO CARRINHO
 // =========================================
@@ -817,7 +1008,6 @@ listaCarrinho?.addEventListener("click", evento => {
     alterarItemCarrinho(acao, indice);
 });
 
-
 // =========================================
 // EVENTOS DOS FORMULÁRIOS
 // =========================================
@@ -826,6 +1016,7 @@ formPedido?.addEventListener("submit", adicionarAoCarrinho);
 
 formFinalizar?.addEventListener("submit", finalizarPedido);
 
+formConsultarPedido?.addEventListener("submit", consultarPedido);
 
 // =========================================
 // BOTÃO MOSTRAR MAIS
@@ -833,13 +1024,12 @@ formFinalizar?.addEventListener("submit", finalizarPedido);
 
 btnVerMais?.addEventListener("click", alternarProdutos);
 
-
 // =========================================
 // FECHAR MODAIS
 // =========================================
 
-[modalPedido, modalCarrinho].forEach(modal => {
-    modal?.addEventListener("click", evento => {
+obterModais().forEach(modal => {
+    modal.addEventListener("click", evento => {
         if (evento.target === modal) {
             fecharModal(modal);
         }
@@ -852,10 +1042,8 @@ document.addEventListener("keydown", evento => {
     }
 });
 
-
 // =========================================
 // COMPATIBILIDADE COM HTML
-// FUNÇÕES USADAS NOS ONCLICKS
 // =========================================
 
 window.abrirCarrinho = abrirCarrinho;
@@ -863,7 +1051,8 @@ window.fecharCarrinho = fecharCarrinho;
 window.fecharPersonalizacao = fecharPersonalizacao;
 window.pedirGeral = pedirGeral;
 window.abrirWhatsApp = abrirWhatsApp;
-
+window.abrirMeusPedidos = abrirMeusPedidos;
+window.fecharMeusPedidos = fecharMeusPedidos;
 
 // =========================================
 // INICIALIZAÇÃO

@@ -1,11 +1,14 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F7EBDD">
     <meta name="robots" content="noindex, nofollow">
+
+    <meta name="description" content="Painel administrativo da AT Doces e Afeto.">
 
     <title>Painel Administrativo | AT Doces e Afeto</title>
 
@@ -15,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 </head>
 
 <body>
@@ -36,7 +40,10 @@
 
     <main class="admin-container">
 
-        <!-- LOGIN -->
+        <!-- =================================
+             LOGIN
+        ================================== -->
+
         <section id="loginView" class="login-card admin-card">
 
             <div class="login-logo">AT</div>
@@ -83,31 +90,42 @@
                     Entrar no painel
                 </button>
 
-                <p id="loginMessage" class="admin-message" role="status"></p>
+                <p
+                    id="loginMessage"
+                    class="admin-message"
+                    role="status"
+                ></p>
 
             </form>
 
         </section>
 
 
-        <!-- DASHBOARD -->
+        <!-- =================================
+             DASHBOARD
+        ================================== -->
+
         <section id="dashboardView" class="dashboard" hidden>
 
             <!-- MENU LATERAL -->
             <aside class="admin-sidebar">
 
                 <div class="sidebar-brand">
+
                     <strong>AT</strong>
 
                     <div>
                         <b>Doces e Afeto</b>
                         <span>Administração</span>
                     </div>
+
                 </div>
+
 
                 <div class="sidebar-label">
                     MENU PRINCIPAL
                 </div>
+
 
                 <nav class="sidebar-nav">
 
@@ -126,6 +144,11 @@
                         Pedidos
                     </a>
 
+                    <a href="#financeiro" class="nav-link">
+                        <span>R$</span>
+                        Financeiro
+                    </a>
+
                     <a href="#cadastro" class="nav-link">
                         <span>＋</span>
                         Cadastrar produto
@@ -133,15 +156,18 @@
 
                 </nav>
 
+
                 <div class="sidebar-bottom">
 
                     <div class="sidebar-status">
+
                         <span class="status-dot"></span>
 
                         <div>
                             <strong>Loja conectada</strong>
                             <small>Supabase</small>
                         </div>
+
                     </div>
 
                     <button
@@ -160,10 +186,15 @@
             <!-- CONTEÚDO PRINCIPAL -->
             <div class="dashboard-content">
 
-                <!-- TOPO -->
+
+                <!-- =================================
+                     VISÃO GERAL
+                ================================== -->
+
                 <section id="inicio" class="dashboard-topo">
 
                     <div>
+
                         <span class="admin-etiqueta">
                             AT DOCES E AFETO
                         </span>
@@ -173,11 +204,16 @@
                         <p>
                             Bem-vindo ao painel de gerenciamento da sua loja.
                         </p>
+
                     </div>
+
 
                     <div class="topo-acoes">
 
-                        <span class="data-atual" id="dataAtual"></span>
+                        <span
+                            class="data-atual"
+                            id="dataAtual"
+                        ></span>
 
                         <button
                             id="botaoAtualizar"
@@ -192,7 +228,10 @@
                 </section>
 
 
-                <!-- INDICADORES -->
+                <!-- =================================
+                     INDICADORES
+                ================================== -->
+
                 <section class="indicadores-grid">
 
                     <article class="indicador-card">
@@ -262,7 +301,10 @@
                 </section>
 
 
-                <!-- GRÁFICO E RESUMO -->
+                <!-- =================================
+                     GRÁFICO E RESUMO DOS PEDIDOS
+                ================================== -->
+
                 <section class="dashboard-grid">
 
                     <article class="admin-card grafico-card">
@@ -284,7 +326,10 @@
 
                         </div>
 
-                        <div id="graficoPedidos" class="grafico-barras">
+                        <div
+                            id="graficoPedidos"
+                            class="grafico-barras"
+                        >
 
                             <p class="texto-auxiliar">
                                 Carregando informações...
@@ -299,7 +344,9 @@
 
                         <h2>Status dos pedidos</h2>
 
-                        <p>Resumo dos pedidos carregados.</p>
+                        <p>
+                            Resumo dos pedidos carregados.
+                        </p>
 
                         <div class="resumo-item">
                             <span class="resumo-indicador novo"></span>
@@ -330,8 +377,14 @@
                 </section>
 
 
-                <!-- ÚLTIMOS PEDIDOS -->
-                <section id="pedidos" class="admin-card secao-lista">
+                <!-- =================================
+                     PEDIDOS
+                ================================== -->
+
+                <section
+                    id="pedidos"
+                    class="admin-card secao-lista"
+                >
 
                     <div class="secao-topo">
 
@@ -343,11 +396,15 @@
                             </p>
                         </div>
 
-                        <span class="contador" id="contadorPedidos">
+                        <span
+                            class="contador"
+                            id="contadorPedidos"
+                        >
                             0 pedidos
                         </span>
 
                     </div>
+
 
                     <div class="filtros-lista">
 
@@ -358,27 +415,408 @@
                         >
 
                         <select id="filtroPedidos">
-                            <option value="todos">Todos os pedidos</option>
-                            <option value="novo">Novos</option>
-                            <option value="em preparo">Em preparo</option>
-                            <option value="concluído">Concluídos</option>
-                            <option value="cancelado">Cancelados</option>
+
+                            <option value="todos">
+                                Todos os pedidos
+                            </option>
+
+                            <option value="novo">
+                                Novos
+                            </option>
+
+                            <option value="em preparo">
+                                Em preparo
+                            </option>
+
+                            <option value="concluído">
+                                Concluídos
+                            </option>
+
+                            <option value="cancelado">
+                                Cancelados
+                            </option>
+
                         </select>
 
                     </div>
 
-                    <div id="listaPedidos" class="lista-pedidos">
+
+                    <div
+                        id="listaPedidos"
+                        class="lista-pedidos"
+                    >
+
                         <p>Carregando pedidos...</p>
+
                     </div>
 
                 </section>
 
 
-                <!-- CADASTRAR PRODUTO -->
-                <section id="cadastro" class="admin-card">
+                <!-- =================================
+                     FINANCEIRO
+                ================================== -->
+
+                <section
+                    id="financeiro"
+                    class="secao-lista"
+                >
 
                     <div class="secao-topo">
+
                         <div>
+
+                            <span class="admin-etiqueta">
+                                CONTROLE FINANCEIRO
+                            </span>
+
+                            <h2>Financeiro</h2>
+
+                            <p>
+                                Controle o dinheiro recebido e as despesas da sua loja.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INDICADORES FINANCEIROS -->
+
+                    <div class="indicadores-grid financeiro-indicadores">
+
+                        <article class="indicador-card">
+
+                            <div class="indicador-topo">
+                                <span>Entradas do mês</span>
+                                <span class="indicador-icone">↗</span>
+                            </div>
+
+                            <strong id="financeiroEntradas">
+                                R$ 0,00
+                            </strong>
+
+                            <small>
+                                Dinheiro recebido
+                            </small>
+
+                        </article>
+
+
+                        <article class="indicador-card">
+
+                            <div class="indicador-topo">
+                                <span>Despesas do mês</span>
+                                <span class="indicador-icone">↘</span>
+                            </div>
+
+                            <strong id="financeiroSaidas">
+                                R$ 0,00
+                            </strong>
+
+                            <small>
+                                Gastos registrados
+                            </small>
+
+                        </article>
+
+
+                        <article class="indicador-card">
+
+                            <div class="indicador-topo">
+                                <span>Saldo do mês</span>
+                                <span class="indicador-icone">R$</span>
+                            </div>
+
+                            <strong id="financeiroSaldo">
+                                R$ 0,00
+                            </strong>
+
+                            <small>
+                                Entradas menos despesas
+                            </small>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- GRÁFICO FINANCEIRO -->
+
+                    <article class="admin-card financeiro-grafico-card">
+
+                        <div class="secao-topo">
+
+                            <div>
+
+                                <h2>Resumo financeiro</h2>
+
+                                <p>
+                                    Visualize a movimentação dos últimos meses.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            id="graficoFinanceiro"
+                            class="grafico-barras"
+                        >
+
+                            <p class="texto-auxiliar">
+                                Carregando informações...
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- FORMULÁRIO FINANCEIRO -->
+
+                    <article class="admin-card financeiro-form-card">
+
+                        <div class="secao-topo">
+
+                            <div>
+
+                                <h2 id="tituloFinanceiroFormulario">
+                                    Registrar movimentação
+                                </h2>
+
+                                <p>
+                                    Registre valores realmente recebidos ou despesas realizadas.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <form id="financeiroForm">
+
+                            <input
+                                type="hidden"
+                                id="financeiroId"
+                            >
+
+
+                            <div class="form-grid">
+
+                                <label class="campo">
+
+                                    Tipo de movimentação
+
+                                    <select
+                                        id="financeiroTipo"
+                                        required
+                                    >
+
+                                        <option value="entrada">
+                                            Entrada de dinheiro
+                                        </option>
+
+                                        <option value="saida">
+                                            Despesa / saída
+                                        </option>
+
+                                    </select>
+
+                                </label>
+
+
+                                <label class="campo">
+
+                                    Valor (R$)
+
+                                    <input
+                                        id="financeiroValor"
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        placeholder="Ex.: 50.00"
+                                        required
+                                    >
+
+                                </label>
+
+
+                                <label class="campo">
+
+                                    Data
+
+                                    <input
+                                        id="financeiroData"
+                                        type="date"
+                                        required
+                                    >
+
+                                </label>
+
+                            </div>
+
+
+                            <label class="campo">
+
+                                Descrição
+
+                                <input
+                                    id="financeiroDescricao"
+                                    type="text"
+                                    maxlength="150"
+                                    placeholder="Ex.: Venda de doces ou compra de embalagens"
+                                    required
+                                >
+
+                            </label>
+
+
+                            <div class="form-botoes">
+
+                                <button
+                                    id="botaoFinanceiro"
+                                    class="admin-button"
+                                    type="submit"
+                                >
+                                    Registrar movimentação
+                                </button>
+
+
+                                <button
+                                    id="botaoCancelarFinanceiro"
+                                    class="botao-secundario"
+                                    type="button"
+                                    hidden
+                                >
+                                    Cancelar edição
+                                </button>
+
+                            </div>
+
+
+                            <p
+                                id="financeiroMessage"
+                                class="admin-message"
+                                role="status"
+                            ></p>
+
+                        </form>
+
+                    </article>
+
+
+                    <!-- HISTÓRICO FINANCEIRO -->
+
+                    <article class="admin-card financeiro-historico">
+
+                        <div class="secao-topo">
+
+                            <div>
+
+                                <h2>Histórico financeiro</h2>
+
+                                <p>
+                                    Consulte suas entradas e despesas.
+                                </p>
+
+                            </div>
+
+                            <span
+                                class="contador"
+                                id="contadorFinanceiro"
+                            >
+                                0 registros
+                            </span>
+
+                        </div>
+
+
+                        <!-- FILTROS -->
+
+                        <div class="filtros-lista financeiro-filtros">
+
+                            <select id="financeiroFiltroMes">
+
+                                <option value="todos">
+                                    Todos os meses
+                                </option>
+
+                                <option value="01">Janeiro</option>
+                                <option value="02">Fevereiro</option>
+                                <option value="03">Março</option>
+                                <option value="04">Abril</option>
+                                <option value="05">Maio</option>
+                                <option value="06">Junho</option>
+                                <option value="07">Julho</option>
+                                <option value="08">Agosto</option>
+                                <option value="09">Setembro</option>
+                                <option value="10">Outubro</option>
+                                <option value="11">Novembro</option>
+                                <option value="12">Dezembro</option>
+
+                            </select>
+
+
+                            <select id="financeiroFiltroAno">
+
+                                <option value="todos">
+                                    Todos os anos
+                                </option>
+
+                            </select>
+
+
+                            <select id="financeiroFiltroTipo">
+
+                                <option value="todos">
+                                    Todas as movimentações
+                                </option>
+
+                                <option value="entrada">
+                                    Somente entradas
+                                </option>
+
+                                <option value="saida">
+                                    Somente despesas
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- LISTA -->
+
+                        <div
+                            id="listaFinanceiro"
+                            class="lista-financeiro"
+                        >
+
+                            <p>
+                                Carregando movimentações...
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- =================================
+                     CADASTRAR PRODUTO
+                ================================== -->
+
+                <section
+                    id="cadastro"
+                    class="admin-card"
+                >
+
+                    <div class="secao-topo">
+
+                        <div>
+
                             <h2 id="tituloFormulario">
                                 Cadastrar produto
                             </h2>
@@ -386,15 +824,22 @@
                             <p>
                                 Adicione novos produtos ao catálogo da loja.
                             </p>
+
                         </div>
+
                     </div>
 
 
                     <form id="produtoForm">
 
-                        <input id="produtoId" type="hidden">
+                        <input
+                            id="produtoId"
+                            type="hidden"
+                        >
+
 
                         <label class="campo">
+
                             Nome do produto
 
                             <input
@@ -404,10 +849,12 @@
                                 placeholder="Ex.: Brigadeiros"
                                 required
                             >
+
                         </label>
 
 
                         <label class="campo">
+
                             Descrição
 
                             <textarea
@@ -416,12 +863,14 @@
                                 maxlength="500"
                                 placeholder="Descreva seu produto..."
                             ></textarea>
+
                         </label>
 
 
                         <div class="form-grid">
 
                             <label class="campo">
+
                                 Preço (R$)
 
                                 <input
@@ -431,10 +880,12 @@
                                     step="0.01"
                                     placeholder="Ex.: 6.00"
                                 >
+
                             </label>
 
 
                             <label class="campo">
+
                                 Complemento do preço
 
                                 <input
@@ -443,10 +894,12 @@
                                     maxlength="40"
                                     placeholder="/ unidade"
                                 >
+
                             </label>
 
 
                             <label class="campo">
+
                                 Ordem na loja
 
                                 <input
@@ -455,12 +908,14 @@
                                     step="1"
                                     value="1000"
                                 >
+
                             </label>
 
                         </div>
 
 
                         <label class="campo">
+
                             Sabores (um por linha)
 
                             <textarea
@@ -468,10 +923,12 @@
                                 rows="5"
                                 placeholder="Chocolate&#10;Ninho&#10;Morango"
                             ></textarea>
+
                         </label>
 
 
                         <label class="campo">
+
                             Foto do produto (JPG, PNG ou WEBP, até 5 MB)
 
                             <input
@@ -479,32 +936,44 @@
                                 type="file"
                                 accept="image/png,image/jpeg,image/webp"
                             >
+
                         </label>
 
 
                         <div class="preview-container">
+
                             <img
                                 id="previewImagem"
                                 class="preview-imagem"
                                 alt="Prévia da foto do produto"
                                 hidden
                             >
+
                         </div>
 
 
                         <label class="check-linha">
-                            <input id="precoApartir" type="checkbox">
+
+                            <input
+                                id="precoApartir"
+                                type="checkbox"
+                            >
+
                             Mostrar "A partir de" antes do preço
+
                         </label>
 
 
                         <label class="check-linha">
+
                             <input
                                 id="produtoAtivo"
                                 type="checkbox"
                                 checked
                             >
+
                             Produto visível na loja
+
                         </label>
 
 
@@ -518,6 +987,7 @@
                                 Salvar produto
                             </button>
 
+
                             <button
                                 id="botaoCancelar"
                                 class="botao-secundario"
@@ -528,6 +998,7 @@
                             </button>
 
                         </div>
+
 
                         <p
                             id="formMessage"
@@ -540,20 +1011,31 @@
                 </section>
 
 
-                <!-- PRODUTOS CADASTRADOS -->
-                <section id="produtos" class="admin-card secao-lista">
+                <!-- =================================
+                     PRODUTOS CADASTRADOS
+                ================================== -->
+
+                <section
+                    id="produtos"
+                    class="admin-card secao-lista"
+                >
 
                     <div class="secao-topo">
 
                         <div>
+
                             <h2>Produtos cadastrados</h2>
 
                             <p>
                                 Gerencie os produtos disponíveis na loja.
                             </p>
+
                         </div>
 
-                        <span class="contador" id="contadorProdutos">
+                        <span
+                            class="contador"
+                            id="contadorProdutos"
+                        >
                             0 produtos
                         </span>
 
@@ -568,10 +1050,21 @@
                             placeholder="Pesquisar produto..."
                         >
 
+
                         <select id="filtroProdutos">
-                            <option value="todos">Todos os produtos</option>
-                            <option value="ativos">Disponíveis</option>
-                            <option value="inativos">Indisponíveis</option>
+
+                            <option value="todos">
+                                Todos os produtos
+                            </option>
+
+                            <option value="ativos">
+                                Disponíveis
+                            </option>
+
+                            <option value="inativos">
+                                Indisponíveis
+                            </option>
+
                         </select>
 
                     </div>
@@ -581,17 +1074,28 @@
                         id="listaAdminProdutos"
                         class="lista-admin-produtos"
                     >
-                        <p>Carregando produtos...</p>
+
+                        <p>
+                            Carregando produtos...
+                        </p>
+
                     </div>
 
                 </section>
 
 
-                <!-- RODAPÉ -->
+                <!-- =================================
+                     RODAPÉ DO PAINEL
+                ================================== -->
+
                 <footer class="dashboard-footer">
+
                     <strong>AT Doces e Afeto</strong>
+
                     <span>Painel administrativo</span>
+
                     <span>Gerenciamento da sua loja</span>
+
                 </footer>
 
             </div>
@@ -602,12 +1106,16 @@
 
 
     <!-- RODAPÉ LOGIN -->
+
     <p class="admin-footer">
         AT Doces e Afeto · Painel de gerenciamento
     </p>
 
 
-    <!-- SUPABASE -->
+    <!-- =================================
+         SUPABASE
+    ================================== -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="js/supabase-config.js"></script>
@@ -615,4 +1123,5 @@
     <script src="js/admin.js"></script>
 
 </body>
+
 </html>
