@@ -1254,7 +1254,7 @@ async function finalizarPedido(evento) {
 function montarMensagemPedido(nome, pagamento, itens, total, codigo) {
 
     let mensagem =
-        `Olá! Gostaria de confirmar meu pedido na AT Doces e Afeto. ❤️\n\n`;
+        `Olá! Gostaria de confirmar meu pedido na AT Doces e Afeto. 🩷\n\n`;
 
     mensagem += `Nome: ${nome}\n`;
     mensagem += `Pedido: ${codigo}\n`;
@@ -1299,7 +1299,7 @@ function montarMensagemPedido(nome, pagamento, itens, total, codigo) {
 
     mensagem += `🔎 Código para acompanhamento: ${codigo}\n\n`;
 
-    mensagem += `Aguardo a confirmação do meu pedido. Obrigado pela preferência! ❤️`;
+    mensagem += `Aguardo a confirmação do meu pedido. Obrigado pela preferência! 🩷`;
 
     return mensagem;
 }
