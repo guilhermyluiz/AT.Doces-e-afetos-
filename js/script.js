@@ -23,6 +23,7 @@ let carrinho = [];
 let produtoAtual = null;
 let temporizadorAviso = null;
 let mostrarTodosProdutos = false;
+let respostasPersonalizacao = [];
 
 // =========================================
 // ELEMENTOS DOS PRODUTOS
@@ -90,6 +91,11 @@ function formatarPreco(valor) {
     });
 }
 
+function obterValorNumerico(valor) {
+    const numero = Number(valor);
+    return Number.isFinite(numero) ? numero : 0;
+}
+
 // =========================================
 // AVISOS DO SITE
 // =========================================
@@ -117,8 +123,6 @@ function mostrarAviso(mensagem, duracao = 3000) {
 
 // =========================================
 // GERAR CÓDIGO DE RASTREAMENTO
-// FORMATO: AT-A8K92M
-// EXATAMENTE 6 CARACTERES
 // =========================================
 
 function gerarCodigoRastreamento() {
@@ -189,6 +193,7 @@ function fecharModal(modal) {
 function fecharPersonalizacao() {
     fecharModal(modalPedido);
     produtoAtual = null;
+    respostasPersonalizacao = [];
 }
 
 function fecharCarrinho() {
@@ -217,6 +222,7 @@ function fecharMeusPedidos() {
 function fecharTodosModais() {
     obterModais().forEach(fecharModal);
     produtoAtual = null;
+    respostasPersonalizacao = [];
 }
 
 // =========================================
@@ -292,7 +298,6 @@ function mostrarResultadoPedido(titulo, descricao, erro = false) {
 
 // =========================================
 // MEUS PEDIDOS - CONSULTAR STATUS
-// ACEITA CÓDIGOS NOVOS E ANTIGOS
 // =========================================
 
 async function consultarPedido(evento) {
@@ -310,9 +315,6 @@ async function consultarPedido(evento) {
         );
         return;
     }
-
-    // Novos códigos: 6 caracteres depois de AT-
-    // Códigos antigos: continuam aceitos.
 
     if (!/^AT-[A-Z2-9]{6,32}$/.test(codigo)) {
         mostrarResultadoPedido(
@@ -347,21 +349,14 @@ async function consultarPedido(evento) {
     }
 
     try {
-        console.log("Consultando pedido:", codigo);
-
         const { data, error } = await client.rpc(
             "consultar_pedido",
             { codigo: codigo }
         );
 
-        console.log("Resposta do Supabase:", data);
-        console.log("Erro do Supabase:", error);
-
         if (error) throw error;
 
         const pedido = Array.isArray(data) ? data[0] : data;
-
-        console.log("Pedido encontrado:", pedido);
 
         if (!pedido) {
             mostrarResultadoPedido(
@@ -371,8 +366,6 @@ async function consultarPedido(evento) {
             );
             return;
         }
-
-        console.log("Status recebido do Supabase:", pedido.status);
 
         const status = formatarStatusPedido(pedido.status);
 
@@ -471,7 +464,7 @@ function renderizarProdutos() {
         const imagem = escaparHTML(produto.image_url || "");
         const preco = obterPrecoProduto(produto);
 
-        const precoTexto = produto.price_from != null
+        const precoTexto = produto.price_from
             ? "A partir de " + formatarPreco(preco)
             : formatarPreco(preco);
 
@@ -509,7 +502,7 @@ function renderizarProdutos() {
                         <button
                             type="button"
                             class="btn-comprar"
-                            data-produto-indice="${indice}"
+                            data-produto-id="${escaparHTML(produto.id)}"
                         >
                             Personalizar
                         </button>
@@ -552,23 +545,319 @@ function alternarProdutos() {
 }
 
 // =========================================
-// PERSONALIZAÇÃO DO PRODUTO
+// PERSONALIZAÇÕES - OBTER CONFIGURAÇÕES
+// Compatível com os dados salvos pelo ADMIN
+// =========================================
+
+function obterPersonalizacoes(produto) {
+    let personalizacoes = produto?.personalizacoes;
+
+    if (!personalizacoes) return [];
+
+    if (typeof personalizacoes === "string") {
+        try {
+            personalizacoes = JSON.parse(personalizacoes);
+        } catch (erro) {
+            console.error("Personalizações inválidas:", erro);
+            return [];
+        }
+    }
+
+    if (!Array.isArray(personalizacoes)) {
+        return [];
+    }
+
+    return personalizacoes
+        .filter(opcao =>
+            opcao &&
+            typeof opcao === "object" &&
+            String(opcao.nome || "").trim()
+        )
+        .map(opcao => {
+            const tipo = opcao.tipo === "text" ? "text" : "select";
+
+            const opcoes = Array.isArray(opcao.opcoes)
+                ? opcao.opcoes
+                    .map(item => {
+                        if (!item) return null;
+
+                        // Aceita o formato antigo e o formato do ADMIN.
+                        const nome = String(
+                            item.nome ?? item.label ?? ""
+                        ).trim();
+
+                        if (!nome) return null;
+
+                        const adicional = Math.max(
+                            0,
+                            obterValorNumerico(
+                                item.preco ??
+                                item.valor ??
+                                item.adicional ??
+                                0
+                            )
+                        );
+
+                        return {
+                            nome,
+                            valor: adicional
+                        };
+                    })
+                    .filter(Boolean)
+                : [];
+
+            return {
+                nome: String(opcao.nome).trim(),
+                tipo,
+                obrigatoria: opcao.obrigatoria !== false,
+                opcoes
+            };
+        });
+}
+
+// =========================================
+// PERSONALIZAÇÕES - CONTAINER
+// =========================================
+
+function obterContainerPersonalizacoes() {
+    let container = document.getElementById("camposPersonalizacaoProduto");
+
+    if (container) return container;
+
+    if (!formPedido) return null;
+
+    container = document.createElement("div");
+    container.id = "camposPersonalizacaoProduto";
+    container.className = "campos-personalizacao-produto";
+    container.hidden = true;
+
+    const campoObservacoes = observacoes?.closest(".campo-pedido");
+
+    if (campoObservacoes?.parentNode) {
+        campoObservacoes.parentNode.insertBefore(
+            container,
+            campoObservacoes
+        );
+    } else {
+        const botaoEnviar = formPedido.querySelector('[type="submit"]');
+
+        if (botaoEnviar) {
+            formPedido.insertBefore(container, botaoEnviar);
+        } else {
+            formPedido.appendChild(container);
+        }
+    }
+
+    return container;
+}
+
+// =========================================
+// PERSONALIZAÇÕES - RENDERIZAR CAMPOS
+// =========================================
+
+function renderizarCamposPersonalizacao(produto) {
+    const container = obterContainerPersonalizacoes();
+
+    if (!container) return;
+
+    const personalizacoes = obterPersonalizacoes(produto);
+
+    container.innerHTML = "";
+
+    if (!personalizacoes.length) {
+        container.hidden = true;
+        return;
+    }
+
+    container.hidden = false;
+
+    container.innerHTML = personalizacoes.map((opcao, indice) => {
+        const nome = escaparHTML(opcao.nome);
+        const obrigatoria = opcao.obrigatoria;
+        const tipo = opcao.tipo;
+
+        const identificador = `personalizacao-${indice}`;
+
+        const marcaObrigatoria = obrigatoria
+            ? '<span class="personalizacao-obrigatoria">*</span>'
+            : "";
+
+        if (tipo === "text") {
+            return `
+                <div class="campo-pedido campo-personalizacao">
+                    <label for="${identificador}">
+                        ${nome} ${marcaObrigatoria}
+                    </label>
+
+                    <input
+                        type="text"
+                        id="${identificador}"
+                        data-personalizacao-indice="${indice}"
+                        placeholder="Digite sua preferência"
+                        maxlength="200"
+                        ${obrigatoria ? "required" : ""}
+                    >
+                </div>
+            `;
+        }
+
+        const opcoes = opcao.opcoes;
+
+        // Quando não existem opções cadastradas.
+        if (opcoes.length === 0) {
+            return `
+                <div class="campo-pedido campo-personalizacao">
+                    <label for="${identificador}">
+                        ${nome} ${marcaObrigatoria}
+                    </label>
+
+                    <select
+                        id="${identificador}"
+                        data-personalizacao-indice="${indice}"
+                        ${obrigatoria ? "required" : ""}
+                    >
+                        <option value="">
+                            Nenhuma opção cadastrada no momento
+                        </option>
+                    </select>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="campo-pedido campo-personalizacao">
+                <label for="${identificador}">
+                    ${nome} ${marcaObrigatoria}
+                </label>
+
+                <select
+                    id="${identificador}"
+                    data-personalizacao-indice="${indice}"
+                    ${obrigatoria ? "required" : ""}
+                >
+                    <option value="">Selecione uma opção</option>
+
+                    ${opcoes.map(item => {
+                        const nomeOpcao = escaparHTML(item.nome);
+                        const valorExtra = item.valor;
+
+                        return `
+                            <option
+                                value="${nomeOpcao}"
+                                data-valor="${valorExtra}"
+                            >
+                                ${nomeOpcao}
+                                ${valorExtra > 0
+                                    ? ` (+ ${formatarPreco(valorExtra)})`
+                                    : ""}
+                            </option>
+                        `;
+                    }).join("")}
+                </select>
+            </div>
+        `;
+    }).join("");
+}
+
+// =========================================
+// PERSONALIZAÇÕES - COLETAR RESPOSTAS
+// =========================================
+
+function coletarPersonalizacoes(produto) {
+    const configuracoes = obterPersonalizacoes(produto);
+    const respostas = [];
+
+    const container = document.getElementById("camposPersonalizacaoProduto");
+
+    for (let indice = 0; indice < configuracoes.length; indice++) {
+        const opcao = configuracoes[indice];
+
+        const campo = container?.querySelector(
+            `[data-personalizacao-indice="${indice}"]`
+        );
+
+        const valor = campo?.value.trim() || "";
+
+        if (opcao.obrigatoria && !valor) {
+            mostrarAviso(`Preencha a opção: ${opcao.nome}.`);
+            campo?.focus();
+            return null;
+        }
+
+        if (!valor) continue;
+
+        let valorAdicional = 0;
+
+        if (opcao.tipo === "select") {
+            const itemSelecionado = campo.selectedOptions[0];
+
+            valorAdicional = Math.max(
+                0,
+                obterValorNumerico(itemSelecionado?.dataset.valor)
+            );
+        }
+
+        respostas.push({
+            nome: opcao.nome,
+            valor,
+            valor_adicional: valorAdicional
+        });
+    }
+
+    return respostas;
+}
+
+// =========================================
+// PERSONALIZAÇÃO DO PRODUTO - SABORES
 // =========================================
 
 function obterSabores(produto) {
-    if (Array.isArray(produto.flavors)) {
-        return produto.flavors;
+    let sabores = produto?.flavors;
+
+    if (!sabores) return [];
+
+    // Caso o Supabase retorne um array.
+    if (Array.isArray(sabores)) {
+        return sabores
+            .map(sabor => String(sabor).trim())
+            .filter(Boolean);
     }
 
-    if (typeof produto.flavors === "string") {
-        return produto.flavors
+    if (typeof sabores === "string") {
+        sabores = sabores.trim();
+
+        if (!sabores) return [];
+
+        // Tenta interpretar como JSON.
+        try {
+            const dados = JSON.parse(sabores);
+
+            if (Array.isArray(dados)) {
+                return dados
+                    .map(sabor => String(sabor).trim())
+                    .filter(Boolean);
+            }
+        } catch (erro) {
+            // Continua para os outros formatos.
+        }
+
+        // Compatibilidade com arrays do PostgreSQL.
+        if (sabores.startsWith("{") && sabores.endsWith("}")) {
+            sabores = sabores.slice(1, -1);
+        }
+
+        return sabores
             .split(",")
-            .map(sabor => sabor.trim())
+            .map(sabor => sabor.trim().replace(/^["']|["']$/g, ""))
             .filter(Boolean);
     }
 
     return [];
 }
+
+// =========================================
+// ABRIR PERSONALIZAÇÃO DO PRODUTO
+// =========================================
 
 function abrirPersonalizacao(idProduto) {
     produtoAtual = produtos.find(produto =>
@@ -579,6 +868,8 @@ function abrirPersonalizacao(idProduto) {
         mostrarAviso("Produto não encontrado.");
         return;
     }
+
+    respostasPersonalizacao = [];
 
     if (nomeProduto) {
         nomeProduto.textContent = produtoAtual.name;
@@ -621,6 +912,8 @@ function abrirPersonalizacao(idProduto) {
         }
     }
 
+    renderizarCamposPersonalizacao(produtoAtual);
+
     abrirModal(modalPedido);
 }
 
@@ -652,14 +945,30 @@ function adicionarAoCarrinho(evento) {
         return;
     }
 
-    const preco = obterPrecoProduto(produtoAtual);
+    const personalizacoes = coletarPersonalizacoes(produtoAtual);
+
+    if (personalizacoes === null) {
+        return;
+    }
+
+    const precoBase = obterPrecoProduto(produtoAtual);
+
+    const adicionais = personalizacoes.reduce((total, item) => {
+        return total + obterValorNumerico(item.valor_adicional);
+    }, 0);
+
+    // O adicional é aplicado por unidade do produto.
+    const preco = precoBase + adicionais;
 
     const item = {
         id: produtoAtual.id,
         nome: produtoAtual.name,
+        preco_base: precoBase,
+        adicionais,
         preco,
         quantidade,
         sabor,
+        personalizacoes,
         observacoes: observacoes?.value.trim() || ""
     };
 
@@ -672,7 +981,7 @@ function adicionarAoCarrinho(evento) {
 }
 
 // =========================================
-// ATUALIZAR CARRINHO
+// CARRINHO - CALCULAR TOTAL
 // =========================================
 
 function calcularTotal() {
@@ -680,6 +989,10 @@ function calcularTotal() {
         return total + item.preco * item.quantidade;
     }, 0);
 }
+
+// =========================================
+// CARRINHO - ATUALIZAR
+// =========================================
 
 function atualizarCarrinho() {
     if (listaCarrinho) {
@@ -697,8 +1010,25 @@ function atualizarCarrinho() {
                             <p>Sabor: ${escaparHTML(item.sabor)}</p>
                         ` : ""}
 
+                        ${(item.personalizacoes || []).map(opcao => `
+                            <p>
+                                ${escaparHTML(opcao.nome)}:
+                                ${escaparHTML(opcao.valor)}
+                                ${opcao.valor_adicional > 0
+                                    ? ` (+ ${formatarPreco(opcao.valor_adicional)})`
+                                    : ""}
+                            </p>
+                        `).join("")}
+
                         ${item.observacoes ? `
                             <p>Observação: ${escaparHTML(item.observacoes)}</p>
+                        ` : ""}
+
+                        ${item.adicionais > 0 ? `
+                            <p>
+                                Adicionais por unidade:
+                                ${formatarPreco(item.adicionais)}
+                            </p>
                         ` : ""}
 
                         <p>
@@ -830,9 +1160,12 @@ async function finalizarPedido(evento) {
         const itensPedido = carrinho.map(item => ({
             produto_id: item.id,
             nome: item.nome,
+            preco_base: item.preco_base,
+            adicionais: item.adicionais,
             preco: item.preco,
             quantidade: item.quantidade,
             sabor: item.sabor,
+            personalizacoes: item.personalizacoes || [],
             observacoes: item.observacoes
         }));
 
@@ -862,8 +1195,6 @@ async function finalizarPedido(evento) {
 
             erroInsercao = error;
 
-            // Se o código já existir, gera outro.
-
             if (error.code === "23505") {
                 continue;
             }
@@ -875,7 +1206,7 @@ async function finalizarPedido(evento) {
             throw erroInsercao;
         }
 
-        const mensagem = montarMensagemPedido(
+        const mensagemPedido = montarMensagemPedido(
             nome,
             pagamento,
             itensPedido,
@@ -884,7 +1215,7 @@ async function finalizarPedido(evento) {
         );
 
         const linkWhatsApp =
-            `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
+            `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagemPedido)}`;
 
         carrinho = [];
         atualizarCarrinho();
@@ -939,11 +1270,28 @@ function montarMensagemPedido(nome, pagamento, itens, total, codigo) {
     itens.forEach(item => {
         mensagem += `\n• ${item.nome}\n`;
         mensagem += `Quantidade: ${item.quantidade}\n`;
-        mensagem += `Preço: ${formatarPreco(item.preco)}\n`;
+
+        mensagem += `Preço base: ${formatarPreco(item.preco_base)}\n`;
+
+        if (item.adicionais > 0) {
+            mensagem += `Adicionais por unidade: ${formatarPreco(item.adicionais)}\n`;
+        }
+
+        mensagem += `Preço unitário: ${formatarPreco(item.preco)}\n`;
 
         if (item.sabor) {
             mensagem += `Sabor: ${item.sabor}\n`;
         }
+
+        (item.personalizacoes || []).forEach(opcao => {
+            mensagem += `${opcao.nome}: ${opcao.valor}`;
+
+            if (opcao.valor_adicional > 0) {
+                mensagem += ` (+ ${formatarPreco(opcao.valor_adicional)})`;
+            }
+
+            mensagem += "\n";
+        });
 
         if (item.observacoes) {
             mensagem += `Observações: ${item.observacoes}\n`;
@@ -981,15 +1329,14 @@ function pedirGeral() {
 // =========================================
 
 listaProdutos?.addEventListener("click", evento => {
-    const botao = evento.target.closest("[data-produto-indice]");
+    const botao = evento.target.closest("[data-produto-id]");
 
     if (!botao) return;
 
-    const indice = Number(botao.dataset.produtoIndice);
-    const produto = produtos[indice];
+    const idProduto = botao.dataset.produtoId;
 
-    if (produto) {
-        abrirPersonalizacao(produto.id);
+    if (idProduto) {
+        abrirPersonalizacao(idProduto);
     }
 });
 
@@ -1058,7 +1405,7 @@ window.fecharMeusPedidos = fecharMeusPedidos;
 // INICIALIZAÇÃO
 // =========================================
 
-document.addEventListener("DOMContentLoaded", () => {
+addEventListener("DOMContentLoaded", () => {
     atualizarCarrinho();
     carregarProdutos();
 });

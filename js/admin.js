@@ -1,8 +1,8 @@
-
 /* =========================================
    AT DOCES E AFETO
    PAINEL ADMINISTRATIVO
-   Login, produtos, pedidos e financeiro
+   Login, produtos, personalizações,
+   pedidos e financeiro
 ========================================= */
 
 "use strict";
@@ -19,6 +19,8 @@ let produtosAdmin = [];
 let pedidosAdmin = [];
 let movimentacoesFinanceiras = [];
 let imagemAtual = null;
+
+let personalizacoesAdmin = [];
 
 
 /* =========================================
@@ -37,6 +39,16 @@ function moeda(valor) {
         style: "currency",
         currency: "BRL"
     });
+}
+
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
 }
 
 function normalizarStatus(status) {
@@ -88,6 +100,274 @@ function criarBotao(texto, classe, acao) {
     botao.addEventListener("click", acao);
 
     return botao;
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — CONFIGURAÇÃO
+========================================= */
+
+function configurarPersonalizacoes() {
+    const tipo = elemento("novaOpcaoTipo");
+    const botaoAdicionar = elemento("adicionarPersonalizacao");
+
+    if (tipo) {
+        tipo.addEventListener("change", atualizarCampoValores);
+        atualizarCampoValores();
+    }
+
+    if (botaoAdicionar) {
+        botaoAdicionar.addEventListener(
+            "click",
+            adicionarPersonalizacao
+        );
+    }
+
+    renderizarPersonalizacoesAdmin();
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — MOSTRAR/ESCONDER
+========================================= */
+
+function atualizarCampoValores() {
+    const tipo = elemento("novaOpcaoTipo");
+    const campo = elemento("campoValoresOpcao");
+
+    if (!tipo || !campo) return;
+
+    campo.hidden = tipo.value !== "select";
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — ADICIONAR
+========================================= */
+
+function adicionarPersonalizacao() {
+    const nome = elemento("novaOpcaoNome");
+    const tipo = elemento("novaOpcaoTipo");
+    const valores = elemento("novaOpcaoValores");
+    const obrigatoria = elemento("novaOpcaoObrigatoria");
+
+    if (!nome || !tipo || !valores || !obrigatoria) return;
+
+    const nomeOpcao = nome.value.trim();
+    const tipoOpcao = tipo.value;
+
+    if (!nomeOpcao) {
+        alert("Informe o nome da personalização.");
+        nome.focus();
+        return;
+    }
+
+    if (personalizacoesAdmin.some(item =>
+        item.nome.toLowerCase() === nomeOpcao.toLowerCase()
+    )) {
+        alert("Já existe uma personalização com esse nome.");
+        nome.focus();
+        return;
+    }
+
+    let opcoes = [];
+
+    if (tipoOpcao === "select") {
+        const linhas = valores.value
+            .split("\n")
+            .map(linha => linha.trim())
+            .filter(Boolean);
+
+        if (!linhas.length) {
+            alert("Informe pelo menos uma opção.");
+            valores.focus();
+            return;
+        }
+
+        opcoes = linhas.map(linha => {
+            const partes = linha.split("|");
+
+            const label = partes[0].trim();
+            const precoAdicional = partes[1] === undefined
+                ? 0
+                : Number(partes[1].trim().replace(",", "."));
+
+            return {
+                label,
+                preco: precoAdicional
+            };
+        });
+
+        const opcaoInvalida = opcoes.some(opcao =>
+            !opcao.label ||
+            !Number.isFinite(opcao.preco) ||
+            opcao.preco < 0
+        );
+
+        if (opcaoInvalida) {
+            alert(
+                "Confira as opções. Use o formato: Nome|Valor. O valor não pode ser negativo."
+            );
+            valores.focus();
+            return;
+        }
+    }
+
+    personalizacoesAdmin.push({
+        id: gerarIdPersonalizacao(),
+        nome: nomeOpcao,
+        tipo: tipoOpcao,
+        obrigatoria: obrigatoria.checked,
+        opcoes
+    });
+
+    nome.value = "";
+    valores.value = "";
+    obrigatoria.checked = true;
+
+    renderizarPersonalizacoesAdmin();
+
+    nome.focus();
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — GERAR ID
+========================================= */
+
+function gerarIdPersonalizacao() {
+    if (crypto.randomUUID) {
+        return crypto.randomUUID();
+    }
+
+    return `opcao-${Date.now()}-${Math.random()
+        .toString(16)
+        .slice(2)}`;
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — EXIBIR NO ADMIN
+========================================= */
+
+function renderizarPersonalizacoesAdmin() {
+    const lista = elemento("listaPersonalizacoesAdmin");
+
+    if (!lista) return;
+
+    lista.innerHTML = "";
+
+    if (!personalizacoesAdmin.length) {
+        const vazio = document.createElement("p");
+
+        vazio.textContent =
+            "Nenhuma personalização adicionada.";
+
+        lista.appendChild(vazio);
+        return;
+    }
+
+    personalizacoesAdmin.forEach((item, indice) => {
+        const card = document.createElement("div");
+
+        card.className = "personalizacao-item-admin";
+
+        const info = document.createElement("div");
+
+        info.className = "personalizacao-item-info";
+
+        const nome = document.createElement("strong");
+
+        nome.textContent = item.nome;
+
+        const detalhes = document.createElement("small");
+
+        const tipoTexto = item.tipo === "select"
+            ? "Escolha de opções"
+            : "Resposta digitada";
+
+        const obrigatoriedade = item.obrigatoria
+            ? "Obrigatória"
+            : "Opcional";
+
+        detalhes.textContent =
+            `${tipoTexto} • ${obrigatoriedade}`;
+
+        if (item.tipo === "select" && item.opcoes?.length) {
+            const detalhesOpcoes = item.opcoes.map(opcao => {
+                return `${opcao.label} (+${moeda(opcao.preco)})`;
+            }).join(" | ");
+
+            detalhes.textContent += ` • ${detalhesOpcoes}`;
+        }
+
+        info.append(nome, detalhes);
+
+        const acoes = document.createElement("div");
+
+        acoes.className = "personalizacao-item-acoes";
+
+        const remover = criarBotao(
+            "Remover",
+            "remover-personalizacao",
+            () => removerPersonalizacao(indice)
+        );
+
+        acoes.appendChild(remover);
+
+        card.append(info, acoes);
+
+        lista.appendChild(card);
+    });
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — REMOVER
+========================================= */
+
+function removerPersonalizacao(indice) {
+    if (!Number.isInteger(indice)) return;
+
+    personalizacoesAdmin.splice(indice, 1);
+
+    renderizarPersonalizacoesAdmin();
+}
+
+
+/* =========================================
+   PERSONALIZAÇÕES — CARREGAR DO PRODUTO
+========================================= */
+
+function carregarPersonalizacoesProduto(produto) {
+    let dados = produto?.personalizacoes || [];
+
+    if (typeof dados === "string") {
+        try {
+            dados = JSON.parse(dados);
+        } catch {
+            dados = [];
+        }
+    }
+
+    if (!Array.isArray(dados)) {
+        dados = [];
+    }
+
+    personalizacoesAdmin = dados.map(item => ({
+        id: item.id || gerarIdPersonalizacao(),
+        nome: String(item.nome || ""),
+        tipo: item.tipo === "text" ? "text" : "select",
+        obrigatoria: !!item.obrigatoria,
+        opcoes: Array.isArray(item.opcoes)
+            ? item.opcoes.map(opcao => ({
+                label: String(opcao.label || ""),
+                preco: Number(opcao.preco || 0)
+            }))
+            : []
+    }));
+
+    renderizarPersonalizacoesAdmin();
 }
 
 
@@ -384,6 +664,28 @@ elemento("filtroProdutos").addEventListener(
 
 
 /* =========================================
+   PRODUTOS — VERIFICAR NOME DUPLICADO
+========================================= */
+
+function verificarNomeDuplicado(nome, idAtual = "") {
+    const nomeNormalizado = String(nome || "")
+        .trim()
+        .toLowerCase();
+
+    return produtosAdmin.some(produto => {
+        const nomeExistente = String(produto.name || "")
+            .trim()
+            .toLowerCase();
+
+        const mesmoProduto =
+            String(produto.id) === String(idAtual);
+
+        return nomeExistente === nomeNormalizado && !mesmoProduto;
+    });
+}
+
+
+/* =========================================
    PRODUTOS — SALVAR
 ========================================= */
 
@@ -426,6 +728,26 @@ elemento("produtoForm").addEventListener("submit", async function(evento) {
         if (!Number.isInteger(ordem)) {
             throw new Error("Informe uma ordem válida.");
         }
+
+        // VERIFICAR SE O NOME JÁ ESTÁ CADASTRADO
+        if (verificarNomeDuplicado(nome, id)) {
+            throw new Error(
+                "Já existe um produto cadastrado com esse nome. Escolha outro nome."
+            );
+        }
+
+        // VALIDAÇÃO DAS PERSONALIZAÇÕES
+        personalizacoesAdmin.forEach(item => {
+            if (!item.nome.trim()) {
+                throw new Error("Existe uma personalização sem nome.");
+            }
+
+            if (item.tipo === "select" && !item.opcoes.length) {
+                throw new Error(
+                    `Adicione opções para a personalização "${item.nome}".`
+                );
+            }
+        });
 
         let imagem = imagemAtual;
 
@@ -484,32 +806,50 @@ elemento("produtoForm").addEventListener("submit", async function(evento) {
             flavors: sabores,
             image_url: imagem,
             active: ativo,
-            sort_order: ordem
+            sort_order: ordem,
+            personalizacoes: personalizacoesAdmin
         };
 
         let resultado;
 
         if (id) {
+            // ATUALIZAR PRODUTO EXISTENTE
             resultado = await client
                 .from("produtos")
                 .update(dados)
                 .eq("id", id);
+
         } else {
+            // CADASTRAR NOVO PRODUTO
             resultado = await client
                 .from("produtos")
                 .insert(dados);
         }
 
-        if (resultado.error) throw resultado.error;
+        if (resultado.error) {
+            // PROTEÇÃO EXTRA CONTRA DUPLICIDADE NO SUPABASE
+            if (resultado.error.code === "23505") {
+                throw new Error(
+                    "Esse nome já está sendo utilizado por outro produto. Escolha outro nome."
+                );
+            }
 
-        mensagem(elemento("formMessage"), "Produto salvo com sucesso!");
+            throw resultado.error;
+        }
+
+        mensagem(
+            elemento("formMessage"),
+            id
+                ? "Produto atualizado com sucesso!"
+                : "Produto cadastrado com sucesso!"
+        );
 
         limparFormularioProduto();
 
         await carregarProdutosAdmin();
 
     } catch (error) {
-        console.error(error);
+        console.error("Erro ao salvar produto:", error);
 
         mensagem(
             elemento("formMessage"),
@@ -561,6 +901,8 @@ function editarProduto(id) {
         preview.hidden = true;
     }
 
+    carregarPersonalizacoesProduto(produto);
+
     elemento("tituloFormulario").textContent = "Editar produto";
     elemento("botaoSalvar").textContent = "Salvar alterações";
     elemento("botaoCancelar").hidden = false;
@@ -591,6 +933,12 @@ function limparFormularioProduto() {
     elemento("previewImagem").hidden = true;
 
     imagemAtual = null;
+
+    personalizacoesAdmin = [];
+
+    renderizarPersonalizacoesAdmin();
+
+    atualizarCampoValores();
 }
 
 elemento("botaoCancelar").addEventListener(
@@ -812,13 +1160,36 @@ function renderizarPedidos() {
             }
         }
 
-        const itens = document.createElement("p");
+        const itens = document.createElement("div");
 
-        itens.textContent = Array.isArray(itensPedido)
-            ? itensPedido.map(item =>
-                `${item.quantity || item.quantidade || 1}x ${item.name || item.nome || "Produto"}`
-            ).join(" • ")
-            : "Itens não disponíveis";
+        if (Array.isArray(itensPedido)) {
+            itensPedido.forEach(item => {
+                const linha = document.createElement("p");
+
+                linha.textContent =
+                    `${item.quantity || item.quantidade || 1}x ${item.name || item.nome || "Produto"}`;
+
+                const personalizacoes =
+                    item.personalizacoes || item.personalizacoes_escolhidas || [];
+
+                if (Array.isArray(personalizacoes)) {
+                    personalizacoes.forEach(personalizacao => {
+                        const detalhe = document.createElement("small");
+
+                        detalhe.style.display = "block";
+                        detalhe.style.marginTop = "4px";
+                        detalhe.textContent =
+                            `${personalizacao.nome}: ${personalizacao.valor}`;
+
+                        linha.appendChild(detalhe);
+                    });
+                }
+
+                itens.appendChild(linha);
+            });
+        } else {
+            itens.textContent = "Itens não disponíveis";
+        }
 
         const controles = document.createElement("div");
         controles.className = "pedido-controles";
@@ -1647,6 +2018,7 @@ client.auth.onAuthStateChange(evento => {
    INICIAR PAINEL
 ========================================= */
 
+configurarPersonalizacoes();
 configurarFinanceiro();
 atualizarData();
 iniciarPainel();

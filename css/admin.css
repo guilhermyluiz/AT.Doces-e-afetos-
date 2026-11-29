@@ -1348,3 +1348,198 @@ select:focus-visible {
         width: 9px;
     }
 }
+
+/* =========================================
+   PERSONALIZAÇÕES DOS PRODUTOS
+   AT DOCES E AFETO
+========================================= */
+
+.personalizacao-admin {
+    margin: 25px 0;
+    padding: 22px;
+    border: 1px solid rgba(117, 69, 31, .14);
+    border-radius: 13px;
+    background: #FBF3E9;
+}
+
+.personalizacao-admin-topo {
+    margin-bottom: 20px;
+}
+
+.personalizacao-admin-topo h3 {
+    color: var(--marrom-escuro);
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.personalizacao-admin-topo p {
+    margin-top: 6px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.personalizacao-editor {
+    padding: 18px;
+    border: 1px solid #E8D7C3;
+    border-radius: 10px;
+    background: var(--creme-claro);
+}
+
+.personalizacao-editor .campo {
+    margin-bottom: 15px;
+}
+
+.personalizacao-editor .campo input,
+.personalizacao-editor .campo textarea,
+.personalizacao-editor .campo select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid var(--bege);
+    border-radius: 8px;
+    background: white;
+    color: var(--marrom-escuro);
+    font-size: 12px;
+    outline: none;
+    transition: .2s;
+}
+
+.personalizacao-editor .campo input:focus,
+.personalizacao-editor .campo textarea:focus,
+.personalizacao-editor .campo select:focus {
+    border-color: var(--dourado);
+    box-shadow: 0 0 0 3px rgba(181, 138, 80, .10);
+}
+
+.personalizacao-editor .campo textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.personalizacao-editor .campo small {
+    display: block;
+    margin-top: 7px;
+    color: var(--texto-secundario);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.personalizacao-editor .check-linha {
+    margin: 12px 0 17px;
+}
+
+#adicionarPersonalizacao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.lista-personalizacoes-admin {
+    margin-top: 17px;
+    display: grid;
+    gap: 10px;
+}
+
+.lista-personalizacoes-admin > p {
+    padding: 16px;
+    border: 1px dashed var(--bege);
+    border-radius: 9px;
+    color: var(--texto-secundario);
+    text-align: center;
+    font-size: 11px;
+}
+
+.personalizacao-item-admin {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid #E4D3BE;
+    border-radius: 10px;
+    background: white;
+}
+
+.personalizacao-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.personalizacao-item-info strong {
+    display: block;
+    color: var(--marrom-escuro);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.personalizacao-item-info small {
+    display: block;
+    margin-top: 5px;
+    color: var(--texto-secundario);
+    font-size: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.personalizacao-item-acoes {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.personalizacao-item-acoes button {
+    padding: 8px 12px;
+    border: 1px solid var(--bege);
+    border-radius: 20px;
+    background: var(--creme-claro);
+    color: var(--marrom);
+    font-size: 10px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.personalizacao-item-acoes button:hover {
+    border-color: var(--marrom);
+    background: var(--marrom);
+    color: white;
+}
+
+.personalizacao-item-acoes .remover-personalizacao:hover {
+    border-color: var(--vermelho);
+    background: var(--vermelho);
+    color: white;
+}
+
+/* RESPONSIVIDADE DAS PERSONALIZAÇÕES */
+
+@media (max-width: 600px) {
+
+    .personalizacao-admin {
+        padding: 15px;
+    }
+
+    .personalizacao-editor {
+        padding: 13px;
+    }
+
+    .personalizacao-admin-topo h3 {
+        font-size: 18px;
+    }
+
+    .personalizacao-item-admin {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .personalizacao-item-acoes {
+        width: 100%;
+    }
+
+    .personalizacao-item-acoes button {
+        flex: 1;
+    }
+
+}
