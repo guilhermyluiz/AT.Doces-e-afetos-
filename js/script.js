@@ -581,7 +581,6 @@ function obterPersonalizacoes(produto) {
                     .map(item => {
                         if (!item) return null;
 
-                        // Aceita o formato antigo e o formato do ADMIN.
                         const nome = String(
                             item.nome ?? item.label ?? ""
                         ).trim();
@@ -703,7 +702,6 @@ function renderizarCamposPersonalizacao(produto) {
 
         const opcoes = opcao.opcoes;
 
-        // Quando não existem opções cadastradas.
         if (opcoes.length === 0) {
             return `
                 <div class="campo-pedido campo-personalizacao">
@@ -816,7 +814,6 @@ function obterSabores(produto) {
 
     if (!sabores) return [];
 
-    // Caso o Supabase retorne um array.
     if (Array.isArray(sabores)) {
         return sabores
             .map(sabor => String(sabor).trim())
@@ -828,7 +825,6 @@ function obterSabores(produto) {
 
         if (!sabores) return [];
 
-        // Tenta interpretar como JSON.
         try {
             const dados = JSON.parse(sabores);
 
@@ -841,7 +837,6 @@ function obterSabores(produto) {
             // Continua para os outros formatos.
         }
 
-        // Compatibilidade com arrays do PostgreSQL.
         if (sabores.startsWith("{") && sabores.endsWith("}")) {
             sabores = sabores.slice(1, -1);
         }
@@ -957,7 +952,6 @@ function adicionarAoCarrinho(evento) {
         return total + obterValorNumerico(item.valor_adicional);
     }, 0);
 
-    // O adicional é aplicado por unidade do produto.
     const preco = precoBase + adicionais;
 
     const item = {
@@ -1254,55 +1248,58 @@ async function finalizarPedido(evento) {
 }
 
 // =========================================
-// MENSAGEM DO WHATSAPP
+// MENSAGEM DO WHATSAPP - NOVO MODELO
 // =========================================
 
 function montarMensagemPedido(nome, pagamento, itens, total, codigo) {
+
     let mensagem =
-        `Olá! Gostaria de confirmar meu pedido na AT Doces e Afeto.\n\n`;
+        `Olá! Gostaria de confirmar meu pedido na AT Doces e Afeto. ❤️\n\n`;
 
-    mensagem += `*Nome:* ${nome}\n`;
-    mensagem += `*Código do pedido:* ${codigo}\n`;
-    mensagem += `*Forma de pagamento:* ${pagamento}\n\n`;
+    mensagem += `Nome: ${nome}\n`;
+    mensagem += `Pedido: ${codigo}\n`;
+    mensagem += `Pagamento: ${pagamento}\n\n`;
 
-    mensagem += `*MEU PEDIDO:*\n`;
+    mensagem += `MEU PEDIDO:\n\n`;
 
-    itens.forEach(item => {
-        mensagem += `\n• ${item.nome}\n`;
-        mensagem += `Quantidade: ${item.quantidade}\n`;
+    itens.forEach((item, indice) => {
 
-        mensagem += `Preço base: ${formatarPreco(item.preco_base)}\n`;
+        mensagem += `• ${item.nome}\n\n`;
 
-        if (item.adicionais > 0) {
-            mensagem += `Adicionais por unidade: ${formatarPreco(item.adicionais)}\n`;
-        }
-
-        mensagem += `Preço unitário: ${formatarPreco(item.preco)}\n`;
+        mensagem += `- Quantidade: ${item.quantidade}\n`;
 
         if (item.sabor) {
-            mensagem += `Sabor: ${item.sabor}\n`;
+            mensagem += `- Sabor: ${item.sabor}\n`;
         }
 
         (item.personalizacoes || []).forEach(opcao => {
-            mensagem += `${opcao.nome}: ${opcao.valor}`;
+
+            mensagem += `- ${opcao.nome}: ${opcao.valor}`;
 
             if (opcao.valor_adicional > 0) {
                 mensagem += ` (+ ${formatarPreco(opcao.valor_adicional)})`;
             }
 
-            mensagem += "\n";
+            mensagem += `\n`;
         });
 
         if (item.observacoes) {
-            mensagem += `Observações: ${item.observacoes}\n`;
+            mensagem += `- Observações: ${item.observacoes}\n`;
         }
 
-        mensagem += `Subtotal: ${formatarPreco(item.preco * item.quantidade)}\n`;
+        mensagem += `- Valor: ${formatarPreco(item.preco * item.quantidade)}\n`;
+
+        if (indice < itens.length - 1) {
+            mensagem += `\n`;
+        }
+
     });
 
-    mensagem += `\n*TOTAL: ${formatarPreco(total)}*`;
-    mensagem += `\n\n*Código para acompanhar seu pedido:* ${codigo}`;
-    mensagem += `\n\nAguardo a confirmação. Obrigado!`;
+    mensagem += `\nTOTAL DO PEDIDO: ${formatarPreco(total)}\n\n`;
+
+    mensagem += `🔎 Código para acompanhamento: ${codigo}\n\n`;
+
+    mensagem += `Aguardo a confirmação do meu pedido. Obrigado pela preferência! ❤️`;
 
     return mensagem;
 }
